@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101827"><title>日语发音实验室｜食べる</title>
+<style>
+:root{--bg:#0b1220;--panel:#121e30;--ink:#edf4ff;--muted:#9eafc5;--mint:#80e0c0;--line:#293a51}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% 0%,#203650 0,transparent 42%),var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,"Noto Sans SC",sans-serif}
+main{max-width:900px;margin:auto;padding:28px 20px 65px}.top{display:flex;justify-content:space-between;color:var(--muted);font-size:13px}.tag{border:1px solid var(--line);border-radius:99px;padding:5px 11px}
+h1{font-size:clamp(32px,7vw,54px);line-height:1.15;margin:34px 0 8px}.sub,.meaning,.note{color:var(--muted)}
+.hero,.card{background:linear-gradient(145deg,#17283d,#101b2c);border:1px solid var(--line);border-radius:22px;padding:24px;margin:16px 0}
+.word{font-size:clamp(56px,12vw,86px);font-weight:750;letter-spacing:.08em;line-height:1.2}.kana{font-size:20px;color:var(--mint);letter-spacing:.18em}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}button{background:var(--mint);color:#092019;border:0;border-radius:13px;padding:12px 18px;font-weight:750;font-size:15px;cursor:pointer}button.secondary{background:#25374e;color:var(--ink);border:1px solid #3a506a}
+h2{font-size:21px;margin:0 0 14px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}.tile{background:#0d1828;border:1px solid var(--line);border-radius:15px;padding:16px}.tile b{display:block;color:var(--mint);font-size:18px;margin-bottom:5px}
+.pitch{display:flex;align-items:end;gap:10px;height:145px;padding:10px}.mora{flex:1;text-align:center;color:var(--muted)}.dot{height:85px;display:flex;align-items:end;justify-content:center;border-bottom:2px solid #62758e}.dot span{display:block;width:100%;max-width:100px;border-radius:9px 9px 0 0;background:var(--mint)}.low span{height:30px}.high span{height:78px}.mora strong{display:block;color:var(--ink);font-size:22px;margin-top:7px}
+.tip{border-left:3px solid var(--mint);padding:8px 14px;margin:10px 0}.sentence{font-size:22px;margin:6px 0}.footer{text-align:center;color:var(--muted);font-size:12px;margin-top:30px}
+@media(max-width:540px){main{padding:20px 14px 50px}.hero,.card{padding:19px}}
+</style></head>
+<body><main>
+<div class="top"><span>日本語 · PRONUNCIATION LAB</span><span class="tag">JLPT N5 · 动词</span></div>
+<h1>今天学会一个词。</h1><p class="sub">从声音、音调到口腔动作，拆解日语单词。</p>
+<section class="hero"><div class="kana">た・べ・る　/　TA · BE · RU</div><div class="word">食べる</div><div class="meaning">たべる · taberu · 吃、食用（他动词・一段动词）</div>
+<div class="actions"><button onclick="speak('食べる',.82)">▶ 播放单词</button><button class="secondary" onclick="speak('た、べ、る',.68)">慢速跟读</button></div><p class="note">语音由浏览器日语语音合成生成；音色取决于设备安装的日语语音。</p></section>
+<section class="card"><h2>① 东京式音调：中高型（②型）</h2>
+<div class="pitch"><div class="mora"><div class="dot low"><span></span></div><strong>た</strong><small>低</small></div><div class="mora"><div class="dot high"><span></span></div><strong>べ</strong><small>高</small></div><div class="mora"><div class="dot low"><span></span></div><strong>る</strong><small>低</small></div></div>
+<p>音高变化：<b>低 → 高 → 低</b>。第一拍「た」低，第二拍「べ」升高，第三拍「る」降下来。不要把每一拍都读成重音。</p></section>
+<section class="card"><h2>② 分拍发音技巧</h2><div class="grid">
+<div class="tile"><b>た · ta</b>清音 /ta/。舌尖轻触上齿龈后方，短促、清楚地发出。</div>
+<div class="tile"><b>べ · be</b>浊音 /be/。双唇闭合后打开，声带振动；音高比「た」高。</div>
+<div class="tile"><b>る · ru</b>日语轻弹音。舌尖在上齿龈附近轻触一下；不要卷舌，也不要发成英语 R。</div>
+</div><div class="tip">节奏提示：三个假名各占一拍，保持均匀时长；「る」不要拖长。</div></section>
+<section class="card"><h2>③ 放进句子里练习</h2><p class="sentence">毎朝パンを食べます。</p><p class="meaning">まいあさ パンを たべます。｜我每天早上吃面包。</p><div class="actions"><button onclick="speak('毎朝パンを食べます。',.88)">▶ 播放例句</button><button class="secondary" onclick="speak('毎朝パンを食べます。',.68)">慢速播放</button></div></section>
+<section class="card"><h2>④ 跟读挑战</h2><p>先听标准节奏，再自己读出「た・べ・る」。音高不是音量：不要把「べ」喊得更响，只需自然提高音高。</p><div class="actions"><button onclick="repeat()">开始 3 次跟读</button><button class="secondary" onclick="stop()">停止播放</button></div><p class="note" id="status" aria-live="polite">准备好后开始练习。</p></section>
+<div class="footer">日语发音实验室 · 学习示例页</div></main>
+<script>
+let token=0;
+function speak(text,rate=.82){if(!window.speechSynthesis){alert('当前浏览器不支持语音合成。');return}speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(text);u.lang='ja-JP';u.rate=rate;let vs=speechSynthesis.getVoices();u.voice=vs.find(v=>v.lang.toLowerCase()==='ja-jp')||vs.find(v=>v.lang.toLowerCase().startsWith('ja'))||null;speechSynthesis.speak(u)}
+function stop(){token++;speechSynthesis.cancel();document.getElementById('status').textContent='已停止。'}
+async function repeat(){let id=++token; speechSynthesis.cancel();let s=document.getElementById('status');for(let i=1;i<=3;i++){if(id!==token)return;s.textContent='第 '+i+' 次：请跟读「た・べ・る」';await new Promise(done=>{let u=new SpeechSynthesisUtterance('食べる');u.lang='ja-JP';u.rate=.72;u.onend=done;u.onerror=done;speechSynthesis.speak(u)});if(id!==token)return;await new Promise(r=>setTimeout(r,900))}s.textContent='练习完成！再注意一次低—高—低的音调。'}
+</script></body></html>
