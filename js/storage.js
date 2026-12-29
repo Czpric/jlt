@@ -37,10 +37,12 @@ export const storage = {
       return {
         theme: "paper",
         showRomaji: false,
+        newCardsPerDay: 20,
+        requestRetention: 0.9,
         ...JSON.parse(localStorage.getItem(LS_PREFS) || "{}")
       };
     } catch {
-      return { theme: "paper", showRomaji: false };
+      return { theme: "paper", showRomaji: false, newCardsPerDay: 20, requestRetention: 0.9 };
     }
   },
 

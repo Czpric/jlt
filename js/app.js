@@ -1,7 +1,7 @@
 import { normalizeEntry, validateEntries, LEVELS } from "./schema.js";
 import { storage } from "./storage.js";
 import { JapaneseAudioManager } from "./audio.js";
-import { createDefaultProgress, reviewProgress, isDue } from "./srs.js";
+import { createDefaultProgress, reviewProgress, isDue, configureFsrs } from "./srs.js";
 import { buildQueue, buildListeningOptions } from "./study.js";
 import { renderHome, renderCatalog, renderCatalogBody, renderStudy, renderManage } from "./views.js";
 
@@ -62,6 +62,10 @@ function applyPrefs() {
   document.documentElement.setAttribute("data-theme", state.prefs.theme || "paper");
   const toggle = document.getElementById("toggleRomaji");
   if (toggle) toggle.checked = Boolean(state.prefs.showRomaji);
+  const newInput = document.getElementById("newCardsPerDay");
+  if (newInput && document.activeElement !== newInput) {
+    newInput.value = state.prefs.newCardsPerDay ?? 20;
+  }
 }
 
 function recomputeFiltered() {
@@ -133,9 +137,20 @@ function resetSessionForQueue(queue) {
   state.listeningOptions = cur ? buildListeningOptions(cur, state.words) : [];
 }
 
+function remainingNewToday() {
+  const daily = storage.getDailyStats();
+  const perDay = Math.max(0, Number(state.prefs.newCardsPerDay ?? 20) || 0);
+  const learnedToday = (daily.learnedIds || []).length;
+  return Math.max(0, perDay - learnedToday);
+}
+
 function prepareStudyQueue(mode = state.studyMode) {
   state.studyMode = mode;
-  const full = buildQueue(state.words, state.progressMap, mode, state.filters.level);
+  const full = buildQueue(state.words, state.progressMap, mode, state.filters.level, {
+    newLimit: remainingNewToday(),
+    reviewFirst: true,
+    onlyDueAndNew: false
+  });
   resetSessionForQueue(full);
 }
 
@@ -653,6 +668,23 @@ function initGlobalControls() {
     });
   }
 
+  const newCardsInput = document.getElementById("newCardsPerDay");
+  if (newCardsInput) {
+    newCardsInput.onchange = (e) => {
+      const value = Math.max(0, Math.min(200, Math.round(Number(e.target.value) || 0)));
+      state.prefs.newCardsPerDay = value;
+      storage.savePrefs(state.prefs);
+      newCardsInput.value = value;
+      closeSettings();
+      if (state.route === "study") {
+        prepareStudyQueue(state.studyMode);
+        render();
+      } else if (state.route === "home") {
+        render();
+      }
+    };
+  }
+
   document.getElementById("themeBtn").onclick = () => {
     state.prefs.theme = state.prefs.theme === "dark" ? "paper" : "dark";
     storage.savePrefs(state.prefs);
@@ -668,6 +700,7 @@ function initGlobalControls() {
 }
 
 async function boot() {
+  configureFsrs({ requestRetention: state.prefs.requestRetention, maximumInterval: 365, enableFuzz: true });
   if ("serviceWorker" in navigator) {
     navigator.serviceWorker.register("./sw.js").catch(() => {});
   }

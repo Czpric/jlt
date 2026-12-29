@@ -26,6 +26,9 @@ export function renderHome(state) {
   const savedWords = words.filter((w) => progressMap[w.id]?.saved);
   const dueWords = words.filter((w) => isDue(progressMap[w.id]));
   const recentWords = (daily.recentIds || []).map((id) => words.find((w) => w.id === id)).filter(Boolean);
+  const perDay = Math.max(0, Number(state.prefs?.newCardsPerDay ?? 20) || 0);
+  const learnedToday = (daily.learnedIds || []).length;
+  const remainingNew = Math.max(0, perDay - learnedToday);
 
   const levelCards = LEVELS.map((lv) => {
     const list = words.filter((w) => w.level === lv);
@@ -53,7 +56,7 @@ export function renderHome(state) {
       <div class="card"><div class="stat-num">${learnedCount} / ${words.length}</div><div class="stat-label">总学习进度（已学）</div></div>
       <div class="card"><div class="stat-num">${savedWords.length}</div><div class="stat-label">收藏单词</div></div>
     </section>
-    <p class="muted stats-note">统计口径：完成一次训练评分或点击「标记已学」才计入已学；首次计入「今日新学」，之后评分计入「今日复习」。浏览、点击发音、展开详情不计入学习统计。</p>
+    <p class="muted stats-note">统计口径：完成一次训练评分或点击「标记已学」才计入已学；首次计入「今日新学」，之后评分计入「今日复习」。浏览、点击发音、展开详情不计入学习统计。<br>每日计划：新词上限 ${perDay}，今日已学新词 ${learnedToday}，剩余 ${remainingNew}（可在右上角 ⚙ 设置中调整；间隔重复使用 FSRS-5 调度）。</p>
 
     <section class="grid-levels">${levelCards}</section>
 
@@ -236,6 +239,11 @@ export function renderWordDetail(w, state) {
   const notesHtml = w.notes && w.notes.length
     ? `<div class="section"><h3>使用注意</h3><div class="row">${w.notes.map((n) => `<span class="pill">${esc(n)}</span>`).join("")}</div></div>`
     : "";
+  const fsrsState = { 0: "新词", 1: "学习中", 2: "复习中", 3: "重学中" };
+  const nextReview = p.nextReviewAt ? new Date(p.nextReviewAt).toLocaleString() : "—";
+  const memoryHtml = p.learned
+    ? `<div class="section"><h3>记忆状态（FSRS-5）</h3><p class="muted" style="margin:0">稳定性 S ${Number.isFinite(Number(p.stability)) ? Number(p.stability).toFixed(2) : "—"} · 难度 D ${Number.isFinite(Number(p.difficulty)) ? Number(p.difficulty).toFixed(2) : "—"} · 状态 ${esc(fsrsState[p.state] || "新词")} · 下次复习：${esc(nextReview)}${isDue(p) ? "（已到期）" : ""}</p></div>`
+    : "";
   const sourceBits = [];
   if (w.meta.zhSrc) sourceBits.push(`中文释义来源：${w.meta.zhSrc}`);
   if (w.meta.source === "manual") sourceBits.push("人工补充词条");
@@ -285,6 +293,7 @@ export function renderWordDetail(w, state) {
     ${renderGroup("使用场景", (w.scenes || []).map((s) => SCENES[s] || s))}
     ${w.otherForms.length ? renderGroup("其他写法", w.otherForms) : ""}
     ${notesHtml}
+    ${memoryHtml}
     <div class="section">
       <h3>数据说明</h3>
       <p class="muted" style="margin:0">${esc(sourceBits.join("；") || "数据来源见词库管理说明")}。考试/生活重要度为规则初筛，不是 JLPT 官方统计。</p>
@@ -300,10 +309,14 @@ export function renderStudy(state) {
     <button class="chip ${studyMode === m.id ? "active" : ""}" data-study-mode="${m.id}" type="button">${m.name}</button>
   `).join("");
 
+  const perDay = Math.max(0, Number(state.prefs?.newCardsPerDay ?? 20) || 0);
+  const learnedToday = (state.daily?.learnedIds || []).length;
+  const remainingNew = Math.max(0, perDay - learnedToday);
   const header = `
     <div class="card" style="margin-bottom:14px">
       <div class="row">${modeTabs}</div>
       <p class="muted" style="margin:10px 0 0">等级筛选：${state.filters.level === "ALL" ? "全部等级" : state.filters.level}（可在“单词目录”调整） · 每轮最多 20 词${session.total ? ` · 本轮 ${Math.min(queueIndex + 1, session.total)} / ${session.total}` : ""}</p>
+      <p class="muted" style="margin:4px 0 0">每日计划：新词上限 ${perDay}，今日已学新词 ${learnedToday}，剩余 ${remainingNew}；复习优先（FSRS-5）</p>
     </div>
   `;
 

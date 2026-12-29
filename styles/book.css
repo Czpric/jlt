@@ -302,3 +302,11 @@ ruby rt { font-size: .55em; color: var(--muted); }
   }
   .settings-panel.open { display: flex; }
 }
+
+/* ---- 每日新词设置与统计说明 ---- */
+.setting-row { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); }
+.setting-row input { width: 64px; padding: 4px 6px; text-align: center; }
+.stats-note { line-height: 1.7; }
+@media (max-width: 600px) {
+  .stats-note { font-size: 12px; }
+}
