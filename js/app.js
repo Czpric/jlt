@@ -115,8 +115,8 @@ function recomputeFiltered() {
   state.filtered = list;
   const pages = Math.max(1, Math.ceil(list.length / state.pageSize));
   state.page = Math.min(Math.max(0, state.page), pages - 1);
-  if (!list.some((w) => w.id === state.selectedId)) {
-    state.selectedId = list[0]?.id || null;
+  if (state.selectedId && !list.some((w) => w.id === state.selectedId)) {
+    state.selectedId = null;
   }
 }
 
@@ -199,6 +199,14 @@ async function render() {
   document.querySelectorAll(".nav-btn").forEach((btn) => {
     btn.classList.toggle("active", btn.dataset.route === state.route);
   });
+  const nav = document.querySelector(".nav");
+  const activeNav = document.querySelector(".nav-btn.active");
+  if (nav && activeNav && nav.scrollWidth > nav.clientWidth) {
+    const nr = nav.getBoundingClientRect();
+    const ar = activeNav.getBoundingClientRect();
+    const relLeft = ar.left - nr.left + nav.scrollLeft;
+    nav.scrollLeft = Math.max(0, relLeft - (nav.clientWidth - ar.width) / 2);
+  }
 
   const container = document.getElementById("appView");
   if (state.route === "home") {
@@ -228,6 +236,7 @@ function bindViewEvents() {
       state.filters.review = false;
       state.filters.status = "all";
       state.filters.scene = "ALL";
+      state.selectedId = null;
       state.page = 0;
       state.route = "catalog";
       render();
@@ -241,7 +250,8 @@ function bindViewEvents() {
       const idx = state.filtered.findIndex((w) => w.id === state.selectedId);
       state.page = idx >= 0 ? Math.floor(idx / state.pageSize) : 0;
       state.route = "catalog";
-      render();
+      const targetId = state.selectedId;
+      render().then(() => maybeScrollExpanded(targetId));
     };
   });
 
@@ -288,14 +298,61 @@ function bindCatalogToolbar() {
   });
 }
 
+function findEntryEl(id) {
+  return Array.from(document.querySelectorAll("[data-entry-id]")).find((el) => el.dataset.entryId === id) || null;
+}
+
+function maybeScrollExpanded(id) {
+  if (!id) return;
+  if (window.matchMedia && !window.matchMedia("(max-width: 900px)").matches) return;
+  requestAnimationFrame(() => {
+    const el = findEntryEl(id);
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const detail = el.querySelector(".inline-detail");
+    const detailRect = detail ? detail.getBoundingClientRect() : rect;
+    const viewportH = window.innerHeight || document.documentElement.clientHeight;
+    const header = document.querySelector(".topbar");
+    const offset = (header ? header.getBoundingClientRect().height : 0) + 12;
+    if (rect.top < offset || detailRect.bottom > viewportH) {
+      const y = window.scrollY + rect.top - offset;
+      window.scrollTo({ top: Math.max(0, y), behavior: "smooth" });
+    }
+  });
+}
+
+function toggleWordExpand(id, { speak = false } = {}) {
+  const w = state.words.find((x) => x.id === id);
+  if (!w) return;
+  if (state.selectedId === id) {
+    state.selectedId = null;
+    updateCatalogBody();
+    return;
+  }
+  state.selectedId = id;
+  state.daily = storage.recordStudyEvent(id, "study");
+  updateCatalogBody();
+  if (speak) audio.speak(w.word, { rate: 0.95, audioUrl: w.audioUrl });
+  maybeScrollExpanded(id);
+}
+
 function bindCatalogBody() {
-  document.querySelectorAll("[data-select-word]").forEach((el) => {
+  document.querySelectorAll("[data-toggle-word]").forEach((el) => {
+    el.onclick = () => toggleWordExpand(el.dataset.toggleWord, { speak: true });
+  });
+  document.querySelectorAll("[data-expand-word]").forEach((el) => {
+    el.onclick = () => toggleWordExpand(el.dataset.expandWord, { speak: false });
+  });
+  document.querySelectorAll("[data-fav-word]").forEach((el) => {
     el.onclick = () => {
-      state.selectedId = el.dataset.selectWord;
-      state.daily = storage.recordStudyEvent(state.selectedId, "study");
+      const id = el.dataset.favWord;
+      const prevP = state.progressMap[id] || createDefaultProgress(id);
+      state.progressMap[id] = { ...prevP, saved: !prevP.saved };
+      storage.saveProgressMap(state.progressMap);
       updateCatalogBody();
     };
   });
+
   const prev = document.querySelector("[data-page-prev]");
   const next = document.querySelector("[data-page-next]");
   if (prev) prev.onclick = () => { if (state.page > 0) { state.page -= 1; updateCatalogBody(); } };
@@ -304,8 +361,8 @@ function bindCatalogBody() {
     if (state.page < pages - 1) { state.page += 1; updateCatalogBody(); }
   };
 
-  const curWord = state.filtered.find((w) => w.id === state.selectedId) || state.words.find((w) => w.id === state.selectedId);
-  if (!curWord) return;
+  const curWord = state.selectedId ? state.words.find((w) => w.id === state.selectedId) : null;
+  if (!curWord || !document.querySelector(".inline-detail")) return;
   const playWord = document.getElementById("playWordBtn");
   const playSlow = document.getElementById("playWordSlowBtn");
   const saveBtn = document.getElementById("toggleSaveBtn");
@@ -515,6 +572,7 @@ function initGlobalControls() {
   document.querySelectorAll(".nav-btn").forEach((btn) => {
     btn.onclick = () => {
       audio.stop();
+      if (btn.dataset.route === "catalog") state.selectedId = null;
       state.route = btn.dataset.route;
       if (state.route === "study") prepareStudyQueue(state.studyMode);
       render();

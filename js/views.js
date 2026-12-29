@@ -131,8 +131,9 @@ export function renderCatalog(state) {
         ${chip(f.scope === "extended", "扩展词库", "extended")}
         ${chip(false, "重置筛选", "clear")}
       </div>
+      <p class="muted catalog-hint">点击词条主体：播放日语发音并展开详情，再次点击收起；右侧「展开/收起」「收藏」按钮分别操作，不触发发音。</p>
     </div>
-    <div id="catalogBody" class="catalog-layout">${renderCatalogBody(state)}</div>
+    <div id="catalogBody" class="catalog-body">${renderCatalogBody(state)}</div>
   `;
 }
 
@@ -143,27 +144,36 @@ export function renderCatalogBody(state) {
   const curPage = Math.min(Math.max(0, page), pages - 1);
   const start = curPage * pageSize;
   const items = filtered.slice(start, start + pageSize);
-  const selected = filtered.find((w) => w.id === selectedId) || items[0] || null;
+  const selected = selectedId ? (filtered.find((w) => w.id === selectedId) || null) : null;
 
   const listHtml = items.map((w) => {
     const p = progressMap[w.id] || {};
-    const active = selected && selected.id === w.id ? "active" : "";
+    const expanded = Boolean(selected && selected.id === w.id);
     return `
-      <button class="word-item ${active}" data-select-word="${esc(w.id)}">
-        <div>
-          <span class="jp-word">${esc(w.word)}</span>
-          <span class="jp-reading">${esc(w.reading)}</span>
-          <div class="muted">${esc((w.zh || []).join("；") || "待补充")}</div>
+      <div class="word-entry ${expanded ? "expanded" : ""}" data-entry-id="${esc(w.id)}">
+        <div class="word-row">
+          <button class="word-main" data-toggle-word="${esc(w.id)}" type="button" aria-expanded="${expanded}" title="点击播放日语发音并展开/收起详情">
+            <span class="jp-word">${esc(w.word)}</span>
+            <span class="jp-reading">${esc(w.reading)}</span>
+            <div class="muted">${esc((w.zh || []).join("；") || "待补充")}</div>
+          </button>
+          <div class="word-side">
+            <div class="meta-pills">
+              <span class="pill">${esc(w.level)}</span>
+              <span class="pill cls${esc(w.meta.cls)}">${esc(w.meta.cls)}</span>
+              <span class="pill">考${esc(w.meta.exam)}·生${esc(w.meta.life)}</span>
+              ${w.meta.status === "extended" ? `<span class="pill ext">扩展</span>` : ""}
+              ${p.learned ? `<span class="pill mastered">已学</span>` : ""}
+              ${isDue(p) ? `<span class="pill due">待复习</span>` : ""}
+            </div>
+            <div class="row-actions">
+              <button class="btn small" data-expand-word="${esc(w.id)}" type="button" aria-expanded="${expanded}">${expanded ? "收起" : "展开"}</button>
+              <button class="btn small ghost" data-fav-word="${esc(w.id)}" type="button" aria-label="${p.saved ? "取消收藏" : "收藏"}" title="${p.saved ? "取消收藏" : "收藏"}">${p.saved ? "★" : "☆"}</button>
+            </div>
+          </div>
         </div>
-        <div class="meta-pills">
-          <span class="pill">${esc(w.level)}</span>
-          <span class="pill cls${esc(w.meta.cls)}">${esc(w.meta.cls)}</span>
-          <span class="pill">考${esc(w.meta.exam)}·生${esc(w.meta.life)}</span>
-          ${w.meta.status === "extended" ? `<span class="pill ext">扩展</span>` : ""}
-          ${p.learned ? `<span class="pill mastered">已学</span>` : ""}
-          ${isDue(p) ? `<span class="pill due">待复习</span>` : ""}
-        </div>
-      </button>
+        ${expanded ? `<div class="inline-detail">${renderWordDetail(w, state)}</div>` : ""}
+      </div>
     `;
   }).join("");
 
@@ -179,7 +189,6 @@ export function renderCatalogBody(state) {
         <button class="btn" data-page-next type="button" ${curPage >= pages - 1 ? "disabled" : ""}>下一页</button>
       </div>
     </div>
-    <div class="card detail-sticky">${selected ? renderWordDetail(selected, state) : `<p class="muted">请选择词条</p>`}</div>
   `;
 }
 
@@ -232,7 +241,7 @@ export function renderWordDetail(w, state) {
   if (w.pitch) sourceBits.push("声调核来自 Kanjium（待校对）");
 
   return `
-    <div class="row" style="justify-content:space-between">
+    <div class="row">
       <div class="row">
         <span class="pill">${esc(w.level)}</span>
         <span class="pill cls${esc(w.meta.cls)}">${esc(CLS_LABEL[w.meta.cls] || w.meta.cls)}</span>
@@ -241,7 +250,6 @@ export function renderWordDetail(w, state) {
         ${w.meta.source === "manual" ? `<span class="pill">人工补充</span>` : ""}
         ${w.meta.review ? `<span class="pill due">待核实</span>` : ""}
       </div>
-      <button class="btn ghost" id="toggleSaveBtn" type="button">${p.saved ? "★ 已收藏" : "☆ 收藏"}</button>
     </div>
 
     <div class="hero-jp">${esc(w.word)}</div>

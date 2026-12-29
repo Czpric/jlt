@@ -180,3 +180,91 @@ ruby rt { font-size: .55em; color: var(--muted); }
   .catalog-toolbar input { grid-column: 1 / -1; }
   .word-item .meta-pills { max-width: 42%; }
 }
+
+/* ---- 单词目录：行内手风琴详情 ---- */
+.catalog-hint { margin: 8px 0 0; }
+.catalog-body { display: block; }
+.word-entry {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--paper);
+  overflow: hidden;
+  scroll-margin-top: 84px;
+  transition: border-color .15s, box-shadow .15s;
+}
+.word-entry.expanded {
+  border-color: var(--accent);
+  box-shadow: 0 4px 18px rgba(31, 58, 82, .12);
+}
+.word-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+}
+.word-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  text-align: left;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  padding: 2px 0;
+  cursor: pointer;
+}
+.word-main:hover .jp-word,
+.word-main:focus-visible .jp-word { color: var(--accent); }
+.word-main:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+.word-main .muted { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.word-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  flex-shrink: 0;
+  max-width: 46%;
+}
+.word-side .meta-pills { justify-content: flex-end; }
+.row-actions { display: flex; gap: 5px; justify-content: flex-end; }
+.btn.small { padding: 4px 9px; font-size: 12px; border-radius: 8px; }
+.inline-detail {
+  border-top: 1px solid var(--line);
+  padding: 12px 14px 14px;
+  background: color-mix(in srgb, var(--paper-2) 45%, var(--paper));
+  animation: inline-detail-in .18s ease-out;
+}
+@keyframes inline-detail-in {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (max-width: 900px) {
+  .word-row { align-items: flex-start; }
+  .word-side { max-width: 48%; }
+  .word-entry { scroll-margin-top: 96px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .inline-detail { animation: none; }
+}
+
+/* ---- 手机端紧凑顶栏，减少吸顶遮挡 ---- */
+@media (max-width: 600px) {
+  .app-shell { padding: 0 12px 56px; }
+  .topbar { flex-wrap: nowrap; gap: 8px; padding: 10px 0; overflow: visible; }
+  .brand { flex-shrink: 0; gap: 7px; }
+  .brand small { display: none; }
+  .brand-jp { font-size: 16px; padding: 3px 8px; }
+  .brand strong { font-size: 14px; white-space: nowrap; }
+  .nav { flex: 1 1 auto; min-width: 0; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .nav::-webkit-scrollbar { display: none; }
+  .nav-btn { padding: 5px 9px; font-size: 13px; white-space: nowrap; }
+  .topbar-actions { flex-shrink: 0; gap: 5px; }
+  .topbar-actions .toggle { font-size: 12px; }
+  .topbar-actions .btn { padding: 6px 8px; font-size: 12px; white-space: nowrap; }
+  .word-entry { scroll-margin-top: 76px; }
+}
+
+@media (max-width: 600px) {
+  .brand > div { display: none; }
+}
