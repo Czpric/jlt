@@ -4,40 +4,53 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#111827">
-<title>日本語 Vocabulary Lab｜N5–N1 全词库</title>
+<title>日本語 Vocabulary Lab｜JLPT N5–N1 优化词库</title>
 <style>
-:root{color-scheme:dark;--bg:#0b1020;--panel:#141c2e;--panel2:#1b2740;--text:#edf2ff;--muted:#a8b4cc;--line:#2b3853;--accent:#8b9cff;--green:#76d7b2}
-*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#0b1020,#101a2d 55%,#111827);color:var(--text);font:15px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
-header{padding:30px 18px 20px;max-width:1100px;margin:auto}h1{font-size:clamp(25px,5vw,38px);line-height:1.2;margin:0 0 8px}h2{font-size:19px;margin:0 0 12px}.sub{color:var(--muted);margin:0}
-main{max-width:1100px;margin:auto;padding:0 18px 50px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0 20px}.stat,.panel,.word{background:rgba(20,28,46,.94);border:1px solid var(--line);border-radius:16px}.stat{padding:13px}.stat b{display:block;font-size:22px}.stat span,.muted{color:var(--muted);font-size:13px}
-.panel{padding:16px;margin-bottom:14px}.toolbar{display:grid;grid-template-columns:1fr 140px 140px;gap:9px}.toolbar input,.toolbar select,.toolbar button,.action{font:inherit;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:11px 12px;min-width:0}.toolbar input{width:100%}button{cursor:pointer}button:hover{border-color:var(--accent)}button:disabled{opacity:.45;cursor:not-allowed}
-.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(290px,.8fr);gap:14px;align-items:start}.list{display:grid;gap:8px}.word{padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;cursor:pointer;text-align:left;width:100%;color:var(--text)}.word.active{border-color:var(--accent);background:#202c48}.word-main{min-width:0}.word-jp{font-size:19px;font-weight:700}.word-read{color:var(--muted);font-size:13px}.word-meaning{font-size:13px;color:#d2dbed;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:480px}.tag{font-size:11px;color:#c9d1ff;border:1px solid #495582;border-radius:20px;padding:3px 8px;white-space:nowrap}
-.detail{position:sticky;top:12px}.bigword{font-size:34px;font-weight:750;margin:3px 0}.reading{font-size:18px;color:#c4ceff}.meaning{font-size:16px;margin:12px 0}.section{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}.section h3{font-size:13px;color:#b9c5df;margin:0 0 6px}.example{background:#0f1728;border-radius:10px;padding:10px;margin:8px 0}.example .ja{font-size:17px}.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.action{padding:8px 11px;font-size:13px}.primary{background:#354477;border-color:#6174bd}.smallnote{font-size:12px;color:var(--muted)}.pager{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px}.pager button{background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:8px 12px;color:var(--text)}.empty{color:var(--muted);padding:25px;text-align:center}.hidden{display:none}.levelbar{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px}.levelbar button{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:20px;padding:6px 12px}.levelbar button.on{background:#354477;border-color:#7183d6}
-@media(max-width:760px){.layout{grid-template-columns:1fr}.detail{position:static;grid-row:1}.toolbar{grid-template-columns:1fr 1fr}.toolbar input{grid-column:1/-1}.stats{grid-template-columns:repeat(3,1fr)}}
+:root{color-scheme:dark;--bg:#0b1020;--panel:#141c2e;--panel2:#1b2740;--text:#edf2ff;--muted:#a8b4cc;--line:#2b3853;--accent:#8b9cff;--green:#76d7b2;--amber:#f2c26b;--red:#f08a8a}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#0b1020,#101a2d 55%,#111827);color:var(--text);font:15px/1.6 system-ui,-apple-system,"Segoe UI","Noto Sans SC",sans-serif}
+a{color:#a9b8ff}header{padding:26px 16px 16px;max-width:1100px;margin:auto}h1{font-size:clamp(24px,5vw,36px);line-height:1.2;margin:0 0 6px}h2{font-size:19px;margin:0 0 12px}.sub{color:var(--muted);margin:0}
+main{max-width:1100px;margin:auto;padding:0 16px 50px}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0 18px}.stat,.panel,.word{background:rgba(20,28,46,.94);border:1px solid var(--line);border-radius:16px}.stat{padding:11px}.stat b{display:block;font-size:20px}.stat span,.muted{color:var(--muted);font-size:12px}
+.panel{padding:14px;margin-bottom:14px}.toolbar{display:grid;grid-template-columns:minmax(160px,1fr) repeat(6,minmax(0,auto));gap:8px}.toolbar input,.toolbar select,.action{font:inherit;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:9px 10px;min-width:0;max-width:100%}.toolbar input{width:100%}button{cursor:pointer}button:hover{border-color:var(--accent)}button:disabled{opacity:.45;cursor:not-allowed}
+.chips{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}.chip{font:inherit;font-size:13px;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:20px;padding:5px 11px}.chip.on{background:#354477;border-color:#7183d6}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(310px,.85fr);gap:14px;align-items:start}.list{display:grid;gap:8px}.word{padding:11px 13px;display:flex;justify-content:space-between;align-items:center;gap:10px;cursor:pointer;text-align:left;width:100%;color:var(--text)}.word.active{border-color:var(--accent);background:#202c48}.word-main{min-width:0}.word-jp{font-size:18px;font-weight:700}.word-read{color:var(--muted);font-size:13px}.word-meaning{font-size:13px;color:#d2dbed;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:440px}.tags{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex-shrink:0}.tag{font-size:11px;color:#c9d1ff;border:1px solid #495582;border-radius:20px;padding:2px 7px;white-space:nowrap}.tag.clsA{color:#8ff0c8;border-color:#3f7f68}.tag.clsB{color:#b9c7ff;border-color:#53619a}.tag.clsC{color:#ffd48a;border-color:#8b6a35}.tag.clsD,.tag.ext{color:#f0a0a0;border-color:#7c4646}.tag.rev{color:#ffcf7a;border-color:#8b6a35}
+.detail{position:sticky;top:10px;max-height:calc(100vh - 24px);overflow:auto}.bigword{font-size:32px;font-weight:750;margin:3px 0;line-height:1.2}.reading{font-size:17px;color:#c4ceff}.meaning{font-size:16px;margin:10px 0}.en{font-size:13px;color:var(--muted);margin-top:-4px}.section{border-top:1px solid var(--line);padding-top:10px;margin-top:11px}.section h3{font-size:13px;color:#b9c5df;margin:0 0 6px}.example{background:#0f1728;border-radius:10px;padding:9px;margin:7px 0}.example .ja{font-size:17px;line-height:1.7}.example .tr{font-size:13px;color:#d6def0;margin-top:2px}.example .en{font-size:12px;margin-top:2px}.actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}.action{padding:7px 10px;font-size:13px}.primary{background:#354477;border-color:#6174bd}.smallnote{font-size:12px;color:var(--muted)}.pager{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px}.pager button{background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:8px 12px;color:var(--text)}.empty{color:var(--muted);padding:22px;text-align:center}.hidden{display:none}
+.imp{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.impbox{background:#0f1728;border:1px solid var(--line);border-radius:10px;padding:8px}.impbox b{font-size:17px}.hi{color:#8ff0c8}.mid{color:#b9c7ff}.lo{color:#f0a0a0}.pending{color:#ffcf7a}.warn{background:#2a2113;border:1px solid #6b5525;border-radius:9px;padding:8px;font-size:12px;color:#ffd89a;margin-top:8px}.scenes{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}.scene{font-size:11px;color:#cfe0ff;background:#182a44;border:1px solid #31496b;border-radius:20px;padding:2px 8px}.kbd{font-size:11px;color:#c9d1ff;border:1px solid #495582;border-radius:5px;padding:0 4px}
+@media(max-width:820px){.toolbar{grid-template-columns:1fr 1fr}.toolbar input{grid-column:1/-1}.layout{grid-template-columns:1fr}.detail{position:static;grid-row:1;max-height:none}.stats{grid-template-columns:repeat(2,1fr)}.word-meaning{max-width:230px}}
 </style>
 </head>
 <body>
 <header>
 <h1>日本語 Vocabulary Lab</h1>
-<p class="sub">JLPT N5–N1 全等级词汇库 · 搜索、发音、例句、测试与复习</p>
+<p class="sub">JLPT N5–N1 词库 · 考试重要度 × 生活重要度双维度筛选 · 词库已本地化</p>
 <div class="stats">
- <div class="stat"><b id="total">7,808</b><span>参考词条</span></div>
- <div class="stat"><b id="shown">—</b><span>当前筛选结果</span></div>
+ <div class="stat"><b id="total">—</b><span>全部词条</span></div>
+ <div class="stat"><b id="coreCount">—</b><span>核心词库</span></div>
+ <div class="stat"><b id="shown">—</b><span>当前筛选</span></div>
  <div class="stat"><b id="saved">0</b><span>已收藏</span></div>
 </div>
 </header>
 <main>
 <div class="panel">
  <div class="toolbar">
-  <input id="search" placeholder="搜索日语、假名、罗马音或英文释义…" autocomplete="off">
+  <input id="search" placeholder="搜索日语、假名、罗马音、中文或英文…" autocomplete="off">
   <select id="level"><option value="ALL">全部等级</option><option>N5</option><option>N4</option><option>N3</option><option>N2</option><option>N1</option></select>
-  <select id="mode"><option value="all">全部词条</option><option value="saved">我的收藏</option></select>
+  <select id="cls"><option value="ALL">全部分类</option><option value="A">A 重合（考高+生高）</option><option value="B">B 备考优先</option><option value="C">C 生活实用</option><option value="D">D 扩展词库</option><option value="一般">一般保留</option></select>
+  <select id="exam"><option value="ALL">考试重要度</option><option>高</option><option>中</option><option>低</option><option>待核实</option></select>
+  <select id="life"><option value="ALL">生活重要度</option><option>高</option><option>中</option><option>低</option><option>待核实</option></select>
+  <select id="scene"><option value="ALL">全部场景</option></select>
+  <select id="mode"><option value="all">全部保留词汇</option><option value="core">核心词库</option><option value="extended">扩展词库</option><option value="saved">我的收藏</option></select>
  </div>
- <div class="levelbar" style="margin-top:12px">
-  <button class="on" data-level="ALL">全部</button><button data-level="N5">N5</button><button data-level="N4">N4</button><button data-level="N3">N3</button><button data-level="N2">N2</button><button data-level="N1">N1</button>
-  <button id="quiz">随机测试</button>
+ <div class="chips">
+  <button class="chip on" data-chip="all">全部保留</button>
+  <button class="chip" data-chip="examHigh">考试高频</button>
+  <button class="chip" data-chip="lifeHigh">生活高频</button>
+  <button class="chip" data-chip="A">考试+生活重合 A</button>
+  <button class="chip" data-chip="review">待核实</button>
+  <button class="chip" id="quiz">随机测试</button>
+  <button class="chip" data-chip="clear">重置筛选</button>
  </div>
- <p class="smallnote" id="loadStatus">正在载入 N5–N1 词库…首次加载需要联网。</p>
+ <p class="smallnote" id="loadStatus">正在载入优化词库…</p>
+ <p class="smallnote" id="classSummary"></p>
 </div>
 <div class="layout">
  <section>
@@ -45,37 +58,107 @@ main{max-width:1100px;margin:auto;padding:0 18px 50px}.stats{display:grid;grid-t
   <div class="pager"><button id="prev">上一页</button><span id="pageInfo" class="smallnote">—</span><button id="next">下一页</button></div>
  </section>
  <aside class="panel detail" id="detail">
-  <div class="empty">从左侧选择一个单词，查看词义、例句并练习发音。</div>
+  <div class="empty">从左侧选择一个单词，查看释义、重要度、场景、例句并练习发音。</div>
  </aside>
 </div>
 <div class="panel" style="margin-top:16px">
- <h2>词库说明与来源</h2>
- <p class="smallnote">本网站使用 OpenJLPT 社区整理词库作为 N5–N1 参考数据。JLPT 官方自 2010 年起未再发布官方完整词汇清单，因此等级是参考归类，不代表官方指定范围。</p>
- <p class="smallnote">数据来源：<a href="https://github.com/evanclan/OpenJLPT" target="_blank" rel="noopener">OpenJLPT</a>，CC BY-SA 4.0。词库包含词条、读音、罗马音、英文释义、词性及部分例句。中文精细释义、核心语义、语境、近义词辨析、记忆逻辑和逐词音调尚需进一步校对补充。</p>
+ <h2>数据说明与来源</h2>
+ <details>
+  <summary class="smallnote">展开查看词库方法、来源与局限</summary>
+  <p class="smallnote">基础词条来自 <a href="https://github.com/evanclan/OpenJLPT" target="_blank" rel="noopener">OpenJLPT</a>（CC BY-SA 4.0，7,808 词；JLPT 等级沿用其社区整理，非官方清单）。中文释义主要来自 <a href="https://github.com/inakaegg/zh-ja-dict" target="_blank" rel="noopener">zh-ja-dict</a>（CC BY-SA 4.0，含 LLM 生成内容，已标注待校对）；未覆盖词条与部分同形异义词使用机器翻译初稿，已标注“机器翻译/待校对”。例句中文多来自机器翻译初稿，少数来自 Tatoeba 人工译文。声调核来自 <a href="https://github.com/mifunetoshiro/kanjium" target="_blank" rel="noopener">Kanjium</a>（CC BY-SA 4.0）。语料频率参考：wordfreq、Kanjium 的 Wikipedia/小说频率表。</p>
+  <p class="smallnote"><b>重要度不是官方统计。</b>考试重要度与生活重要度是按“等级、书面/小说词频、词性、生活场景匹配、wordfreq”等信号做的规则初筛，分别分层；A=考试高+生活高，B=考试高或考试中+生活非高，C=生活高或生活中+考试非高，D=考试低+生活低（移入扩展词库，未删除），其余为“一般保留”。分数接近阈值或缺乏语料证据的词进入“待核实”清单，不直接删除。常见搭配、近义词目前仅少量人工补充词有数据，其余标为待补充；不会用模板臆造。完整方法与统计见仓库 <a href="https://github.com/Czpric/jlt/blob/main/data/README.md" target="_blank" rel="noopener">data/README.md</a>。</p>
+ </details>
 </div>
 </main>
 <script>
-const LEVELS=["n5","n4","n3","n2","n1"];
-let words=[], filtered=[], page=0, selected=null, activeLevel="ALL";
+const LEVELS=["N5","N4","N3","N2","N1"];
+const SCENES={daily:"日常交流与家庭",food:"餐饮与饮食",shopping:"购物与便利店",transport:"交通与出行",travel:"旅行与住宿",work:"工作与职场",school:"学校与学习",health:"医疗与健康",admin:"银行/邮局/行政",housing:"租房与居住",time:"天气/时间/安排",contact:"电话/邮件/网络"};
+const CLS_LABEL={A:"A 重合（考试高+生活高）",B:"B 备考优先",C:"C 生活实用",D:"D 扩展词库","一般":"一般保留","待核实":"待核实"};
+const POS_LABEL={v1:"一段动词",v5:"五段动词",vk:"不规则动词",vs:"する动词",vt:"他动词",vi:"自动词",n:"名词","adj-i":"い形容词","adj-na":"な形容词","adj-no":"の形容词",adv:"副词","adv-to":"副词",exp:"表达",conj:"接续词",prt:"助词",pn:"代词",int:"感叹词",ctr:"量词",suf:"接尾词",pref:"接头词",num:"数词","aux-v":"助动词","aux-adj":"助形容词","n-suf":"名词性接尾词","n-pref":"名词性接头词","n-adv":"名词性副词"};
+let words=[], filtered=[], page=0, selected=null, savedSet=new Set(JSON.parse(localStorage.getItem("vocab-saved")||"[]"));
 const PAGE_SIZE=30, $=id=>document.getElementById(id);
-const savedSet=new Set(JSON.parse(localStorage.getItem("vocab-saved")||"[]"));
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const gloss=w=>(w.meanings||[]).join("；")||"暂无释义";
-function speech(text,rate=0.86){if(!("speechSynthesis"in window)){alert("当前浏览器不支持语音合成");return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang="ja-JP";u.rate=rate;const vs=speechSynthesis.getVoices();u.voice=vs.find(v=>v.lang==="ja-JP")||vs.find(v=>v.lang.startsWith("ja"))||null;speechSynthesis.speak(u)}
-function posLabel(p){const map={v1:"一段动词",v5:"五段动词",vk:"不规则动词",vs:"する动词",vt:"他动词",vi:"自动词",n:"名词","adj-i":"い形容词","adj-na":"な形容词",adv:"副词",exp:"表达"};return map[p]||p}
-function filterWords(){const q=$("search").value.trim().toLowerCase(),lv=$("level").value,onlySaved=$("mode").value==="saved";filtered=words.filter(w=>(lv==="ALL"||w.level===lv)&&(!onlySaved||savedSet.has(w.id))&&(!q||[w.word,w.reading,w.romaji,gloss(w)].join(" ").toLowerCase().includes(q)));page=0;renderList()}
-function renderList(){const start=page*PAGE_SIZE,items=filtered.slice(start,start+PAGE_SIZE);$("shown").textContent=filtered.length.toLocaleString();$("saved").textContent=savedSet.size.toLocaleString();$("wordList").innerHTML=items.length?items.map(w=>`<button class="word ${selected?.id===w.id?"active":""}" data-id="${esc(w.id)}"><span class="word-main"><span class="word-jp">${esc(w.word)}</span> <span class="word-read">${esc(w.reading)}</span><br><span class="word-meaning">${esc(gloss(w))}</span></span><span class="tag">${esc(w.level)}</span></button>`).join(""):'<div class="empty">没有找到符合条件的词条。</div>';$("pageInfo").textContent=filtered.length?`${start+1}–${Math.min(start+PAGE_SIZE,filtered.length)} / ${filtered.length}`:"0 条";$("prev").disabled=page===0;$("next").disabled=(page+1)*PAGE_SIZE>=filtered.length;document.querySelectorAll(".word").forEach(b=>b.addEventListener("click",()=>selectWord(b.dataset.id)))}
+const state={q:"",level:"ALL",cls:"ALL",exam:"ALL",life:"ALL",scene:"ALL",mode:"all",review:false};
+const CLASS_ORDER={"A":0,"B":1,"C":2,"一般":3,"D":4,"待核实":5};
+function ruby(text){const t=esc(text||"");return t.replace(/\{([^{}|]+)\|([^{}]+)\}/g,'<ruby>$1<rt>$2</rt></ruby>')}
+function speech(text,rate=.86){if(!("speechSynthesis"in window)){alert("当前浏览器不支持语音合成");return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang="ja-JP";u.rate=rate;const vs=speechSynthesis.getVoices();u.voice=vs.find(v=>v.lang==="ja-JP")||vs.find(v=>v.lang.startsWith("ja"))||null;speechSynthesis.speak(u)}
+function posLabel(p){if(POS_LABEL[p])return POS_LABEL[p];if(p&&p.startsWith("v5"))return "五段动词（"+p.slice(2)+"行）";if(p&&p.startsWith("adj-"))return "形容词（"+p+"）";return p||"待补充"}
+function sceneLabels(e){return (e.scenes||[]).map(s=>SCENES[s]||s)}
+function haystack(e){return [e.word,e.reading,e.romaji,(e.zh||[]).join("；"),(e.meanings||[]).join("; "),(e.other_forms||[]).join(" "),(e.other_readings||[]).join(" ")].join(" ").toLowerCase()}
+function impClass(v){return v==="高"?"hi":v==="中"?"mid":v==="低"?"lo":"pending"}
+function load(){
+ fetch("data/vocab.json").then(r=>{if(!r.ok)throw Error("HTTP "+r.status);return r.json()}).then(d=>{
+  words=d;words.forEach(e=>e._hay=haystack(e));
+  const core=words.filter(e=>e.status==="core").length, ext=words.filter(e=>e.status==="extended").length;
+  $("total").textContent=words.length.toLocaleString();$("coreCount").textContent=core.toLocaleString();
+  const cc={};words.forEach(e=>cc[e.cls]=(cc[e.cls]||0)+1);
+  $("classSummary").textContent=`分类：A ${cc.A||0} · B ${cc.B||0} · C ${cc.C||0} · 一般 ${cc["一般"]||0} · D 扩展 ${cc.D||0} · 待核实分类 ${cc["待核实"]||0}｜核心 ${core} · 扩展 ${ext} · 待核实清单 ${words.filter(e=>e.review).length}`;
+  $("loadStatus").textContent=`词库载入完成：${words.length.toLocaleString()} 个词条（含人工补充 ${words.filter(e=>e.source==="manual").length} 条）。中文释义与例句中文的机器翻译初稿已标注，待人工校对。`;
+  const sel=$("scene");Object.entries(SCENES).forEach(([k,v])=>{const o=document.createElement("option");o.value=k;o.textContent=v;sel.appendChild(o)});
+  filterWords();if(words.length){const first=words.find(w=>w.word==="食べる"&&w.reading==="たべる")||words[0];const idx=filtered.findIndex(x=>x.id===first.id);if(idx>=0)page=Math.floor(idx/PAGE_SIZE);selected=first;renderList();renderDetail()}
+ }).catch(e=>{$("loadStatus").textContent="词库加载失败。请确认 data/vocab.json 存在并刷新。错误："+e.message;$("wordList").innerHTML='<div class="empty">无法加载词库数据。</div>'})
+}
+function matches(e){
+ if(state.mode==="core"&&e.status!=="core")return false;
+ if(state.mode==="extended"&&e.status!=="extended")return false;
+ if(state.mode==="saved"&&!savedSet.has(e.id))return false;
+ if(state.review&&!e.review)return false;
+ if(state.level!=="ALL"&&e.level!==state.level)return false;
+ if(state.cls!=="ALL"&&e.cls!==state.cls)return false;
+ if(state.exam!=="ALL"&&e.exam!==state.exam)return false;
+ if(state.life!=="ALL"&&e.life!==state.life)return false;
+ if(state.scene!=="ALL"&&!(e.scenes||[]).includes(state.scene))return false;
+ if(state.q&&!e._hay.includes(state.q))return false;
+ return true;
+}
+function rank(e){const q=state.q;if(!q)return CLASS_ORDER[e.cls]??9;let r=9;const w=e.word.toLowerCase();if(w===q)r=0;else if(w.startsWith(q))r=1;else if(w.includes(q))r=2;else if(e.reading.toLowerCase().includes(q))r=3;else if((e.zh||[]).join("").toLowerCase().includes(q))r=4;else r=5;return r*10+(CLASS_ORDER[e.cls]??9)}
+function filterWords(){const q=$("search").value.trim().toLowerCase();state.q=q;filtered=words.filter(matches);if(q)filtered.sort((a,b)=>rank(a)-rank(b)||((CLASS_ORDER[a.cls]??9)-(CLASS_ORDER[b.cls]??9)));page=0;renderList();syncChips()}
+function renderList(){const start=page*PAGE_SIZE,items=filtered.slice(start,start+PAGE_SIZE);$("shown").textContent=filtered.length.toLocaleString();$("saved").textContent=savedSet.size.toLocaleString();
+ $("wordList").innerHTML=items.length?items.map(e=>`<button class="word ${selected&&selected.id===e.id?"active":""}" data-id="${esc(e.id)}"><span class="word-main"><span class="word-jp">${esc(e.word)}</span> <span class="word-read">${esc(e.reading)}</span>${e.status==="extended"?' <span class="tag ext">扩展</span>':""}${e.source==="manual"?' <span class="tag">人工补充</span>':""}<br><span class="word-meaning">${esc((e.zh||[]).join("；")||(e.meanings||[]).join("; "))}</span></span><span class="tags"><span class="tag">${esc(e.level)}</span><span class="tag cls${esc(e.cls)}">${esc(e.cls)}</span><span class="tag">考${esc(e.exam)}·生${esc(e.life)}</span></span></button>`).join(""):'<div class="empty">没有找到符合条件的词条。</div>';
+ $("pageInfo").textContent=filtered.length?`${start+1}–${Math.min(start+PAGE_SIZE,filtered.length)} / ${filtered.length}`:"0 条";$("prev").disabled=page===0;$("next").disabled=(page+1)*PAGE_SIZE>=filtered.length;
+ document.querySelectorAll(".word").forEach(b=>b.addEventListener("click",()=>selectWord(b.dataset.id)))}
 function selectWord(id){selected=words.find(w=>w.id===id)||null;renderList();renderDetail()}
-function renderDetail(){const w=selected;if(!w){$("detail").innerHTML='<div class="empty">选择一个词条查看详情。</div>';return}
-const examples=(w.examples||[]).map(e=>`<div class="example"><div class="ja">${esc(e.ja)}</div>${e.en?`<div class="smallnote">${esc(e.en)}</div>`:""}<button class="action" data-say="${esc(e.ja)}">播放例句</button></div>`).join("")||'<p class="smallnote">该词条暂时没有收录例句。</p>';
-const senses=(w.senses||[]).slice(0,5).map(s=>`<li>${esc((s.glosses||[]).join("；"))} <span class="smallnote">${esc((s.pos||[]).join(", "))}</span></li>`).join("");
-$("detail").innerHTML=`<div class="tag">${esc(w.level)}</div><div class="bigword">${esc(w.word)}</div><div class="reading">${esc(w.reading)} <span class="smallnote">${esc(w.romaji||"")}</span></div><div class="meaning">${esc(gloss(w))}</div><div class="actions"><button class="action primary" id="speak">▶ 正常发音</button><button class="action" id="slow">🐢 慢速发音</button><button class="action" id="favorite">${savedSet.has(w.id)?"★ 已收藏":"☆ 收藏"}</button></div><div class="section"><h3>词性</h3><p>${(w.pos||[]).map(posLabel).map(esc).join("、")||"暂缺"}</p></div>${senses?`<div class="section"><h3>词义细项（词典释义）</h3><ul>${senses}</ul></div>`:""}<div class="section"><h3>例句</h3>${examples}</div><div class="section"><h3>发音与音调</h3><p class="smallnote">可使用设备的日语语音合成进行听音练习。此词库没有逐词东京式音调数据，因此不自动猜测音调；音调标注需逐词核验。</p></div><div class="section"><h3>深度解析状态</h3><p class="smallnote">当前已提供基础词典释义、词性与可用例句。核心语义、具体场景、固定搭配、活用变形、近义词辨析、使用注意及记忆逻辑需要逐词编写和校对，不会用模板臆造。</p></div>`;
-$("speak").onclick=()=>speech(w.word,.88);$("slow").onclick=()=>speech(w.word,.62);$("favorite").onclick=()=>{savedSet.has(w.id)?savedSet.delete(w.id):savedSet.add(w.id);localStorage.setItem("vocab-saved",JSON.stringify([...savedSet]));renderDetail();renderList()};document.querySelectorAll("[data-say]").forEach(b=>b.onclick=()=>speech(b.dataset.say,.82))}
-async function load(){try{const all=await Promise.all(LEVELS.map(async l=>{const r=await fetch(`https://cdn.jsdelivr.net/gh/evanclan/OpenJLPT@main/data/json/vocab/${l}.json`);if(!r.ok)throw Error(`${l.toUpperCase()} 下载失败`);return r.json()}));words=all.flat();$("total").textContent=words.length.toLocaleString();$("loadStatus").textContent=`词库载入完成：${words.length.toLocaleString()} 个参考词条。`;filterWords();if(words.length){const first=words.find(w=>w.word==="食べる")||words[0];selectWord(first.id)}}catch(e){$("loadStatus").textContent="词库加载失败。请检查网络连接后刷新页面。错误："+e.message;$("wordList").innerHTML='<div class="empty">暂时无法连接词库 CDN。请联网后刷新。</div>'}}
-$("search").addEventListener("input",filterWords);$("level").addEventListener("change",()=>{activeLevel=$("level").value;document.querySelectorAll("[data-level]").forEach(b=>b.classList.toggle("on",b.dataset.level===activeLevel));filterWords()});$("mode").addEventListener("change",filterWords);
-document.querySelectorAll("[data-level]").forEach(b=>b.onclick=()=>{$("level").value=b.dataset.level;activeLevel=b.dataset.level;document.querySelectorAll("[data-level]").forEach(x=>x.classList.toggle("on",x===b));filterWords()});
+function renderDetail(){const e=selected;if(!e){$("detail").innerHTML='<div class="empty">选择一个词条查看详情。</div>';return}
+ const zh=(e.zh||[]).map(esc).join("；")||"待补充";const en=(e.meanings||[]).map(esc).join("; ")||"";
+ const ex=(e.examples||[]).map(x=>`<div class="example"><div class="ja">${ruby(x.furigana||x.ja)}</div>${x.zh?`<div class="tr">${esc(x.zh)} <span class="smallnote">（${x.zh_src==="Tatoeba"?"Tatoeba 译文":"机器翻译，待校对"}）</span></div>`:'<div class="tr smallnote">中文翻译待补充</div>'}${x.en?`<div class="en">${esc(x.en)}</div>`:""}<button class="action" data-say="${esc(x.ja)}">▶ 播放例句</button></div>`).join("")||'<p class="smallnote">该词条暂无例句（待补充）。</p>';
+ const notes=(e.notes||[]).map(esc).join("；")||"待补充（暂无可靠来源）";
+ const coll=(e.collocations||[]).map(esc).join("；")||"待补充（暂无可靠来源）";
+ const syn=(e.synonyms||[]).map(esc).join("；")||"待补充（暂无可靠来源）";
+ const other=[...(e.other_forms||[]),...(e.other_readings||[])].filter(Boolean);
+ const senses=(e.senses||[]).slice(0,3).map(s=>`<li>${esc((s.glosses||[]).join("; "))} <span class="smallnote">${esc((s.pos||[]).join(", "))}</span></li>`).join("");
+ const review=e.review?`<div class="warn">待核实：${esc((e.review_reasons||[]).map(r=>({near_exam_threshold:"考试分接近分界",near_life_threshold:"生活分接近分界",no_wordfreq:"wordfreq 无记录",no_written_or_novel:"书面/小说频率表均未收录"}[r]||r)).join("；"))}。规则初筛结果，未删除，建议人工复核。</div>`:"";
+ $("detail").innerHTML=`<div class="tags" style="flex-direction:row;align-items:center"><span class="tag">${esc(e.level)}</span><span class="tag cls${esc(e.cls)}">${esc(CLS_LABEL[e.cls]||e.cls)}</span>${e.status==="extended"?'<span class="tag ext">扩展词库</span>':""}${e.source==="manual"?'<span class="tag">人工补充</span>':""}${e.review?'<span class="tag rev">待核实</span>':""}</div>
+ <div class="bigword">${esc(e.word)}</div><div class="reading">${esc(e.reading)} <span class="smallnote">${esc(e.romaji||"")}</span></div>
+ <div class="meaning">${zh}</div><div class="en">EN: ${en||"待补充"}</div><div class="smallnote">中文释义来源：${esc(e.zh_src||"待补充")}</div>
+ <div class="imp"><div class="impbox"><span class="smallnote">考试重要度</span><br><b class="${impClass(e.exam)}">${esc(e.exam)}</b></div><div class="impbox"><span class="smallnote">生活重要度</span><br><b class="${impClass(e.life)}">${esc(e.life)}</b></div></div>
+ <div class="smallnote">评分参考：考试 ${e.scores?e.scores.exam:"—"} · 生活 ${e.scores?e.scores.life:"—"}；wordfreq ${e.freq?e.freq.wf:"—"}，维基 ${e.freq?e.freq.wp:"—"}，小说 ${e.freq?e.freq.nv:"—"}（规则初筛，非官方统计）</div>
+ ${review}
+ <div class="actions"><button class="action primary" id="speak">▶ 正常发音</button><button class="action" id="slow">🐢 慢速发音</button><button class="action" id="favorite">${savedSet.has(e.id)?"★ 已收藏":"☆ 收藏"}</button></div>
+ ${(e.scenes||[]).length?`<div class="section"><h3>生活场景</h3><div class="scenes">${e.scenes.map(s=>`<span class="scene">${esc(SCENES[s]||s)}</span>`).join("")}</div></div>`:""}
+ <div class="section"><h3>词性</h3><p>${(e.pos||[]).map(posLabel).map(esc).join("、")||"待补充"}</p></div>
+ <div class="section"><h3>常见搭配</h3><p class="smallnote">${coll}</p></div>
+ <div class="section"><h3>近义词 / 易混词</h3><p class="smallnote">${syn}</p></div>
+ <div class="section"><h3>例句</h3>${ex}</div>
+ <div class="section"><h3>发音与声调</h3><p>${e.pitch?`声调核：<span class="kbd">${esc(e.pitch)}</span> <span class="smallnote">（Kanjium 标注，多读音时以首个标注为主，待人工校对）</span>`:'<span class="smallnote">声调数据待补充（本词库未收录可靠来源）。</span>'}</p><p class="smallnote">可点击“正常发音/慢速发音”使用设备日语语音合成。</p></div>
+ <div class="section"><h3>使用注意</h3><p class="smallnote">${notes}</p></div>
+ ${senses?`<div class="section"><h3>词义细项（JMdict 英文释义）</h3><ul class="smallnote">${senses}</ul></div>`:""}
+ ${other.length?`<div class="section"><h3>其他写法 / 读音</h3><p class="smallnote">${other.map(esc).join("、")}</p></div>`:""}
+ <div class="section"><h3>数据</h3><p class="smallnote">来源：${e.source==="manual"?"人工补充词条":"OpenJLPT / JMdict / Tatoeba"}${e.level_note?"；等级："+esc(e.level_note):""}${(e.data_flags||[]).length?"；数据标记："+esc(e.data_flags.map(f=>({zh_mt:"中文释义机器翻译",example_mt:"例句中文机器翻译",variant_reading:"同词形多读音"}[f]||f)).join("、")):""}</p></div>`;
+ $("speak").onclick=()=>speech(e.word,.88);$("slow").onclick=()=>speech(e.word,.62);$("favorite").onclick=()=>{savedSet.has(e.id)?savedSet.delete(e.id):savedSet.add(e.id);localStorage.setItem("vocab-saved",JSON.stringify([...savedSet]));renderDetail();renderList()};document.querySelectorAll("[data-say]").forEach(b=>b.onclick=()=>speech(b.dataset.say,.82))}
+function syncChips(){document.querySelectorAll(".chip").forEach(b=>{const c=b.dataset.chip;let on=false;if(c==="all")on=state.exam==="ALL"&&state.life==="ALL"&&state.cls==="ALL"&&!state.review&&state.mode==="all";if(c==="examHigh")on=state.exam==="高";if(c==="lifeHigh")on=state.life==="高";if(c==="A")on=state.cls==="A"&&state.exam==="ALL"&&state.life==="ALL";if(c==="review")on=state.review;b.classList.toggle("on",on)})}
+function applyChip(c){if(c==="clear"){$("search").value="";state.level="ALL";state.scene="ALL";state.mode="all";state.exam="ALL";state.life="ALL";state.cls="ALL";state.review=false}
+ else if(c==="all"){state.exam="ALL";state.life="ALL";state.cls="ALL";state.review=false;state.mode="all"}
+ else if(c==="examHigh"){state.exam="高";state.life="ALL";state.cls="ALL";state.review=false;state.mode="all"}
+ else if(c==="lifeHigh"){state.life="高";state.exam="ALL";state.cls="ALL";state.review=false;state.mode="all"}
+ else if(c==="A"){state.cls="A";state.exam="ALL";state.life="ALL";state.review=false;state.mode="all"}
+ else if(c==="review"){state.review=true;state.exam="ALL";state.life="ALL";state.cls="ALL";state.mode="all"}
+ $("level").value=state.level;$("cls").value=state.cls;$("exam").value=state.exam;$("life").value=state.life;$("scene").value=state.scene;$("mode").value=state.mode;filterWords()}
+$("search").addEventListener("input",filterWords);
+[["level","level"],["cls","cls"],["exam","exam"],["life","life"],["scene","scene"],["mode","mode"]].forEach(([id,key])=>{$(id).addEventListener("change",()=>{state[key]=$(id).value;if(key!=="mode")state.review=false;filterWords()})});
+document.querySelectorAll(".chip").forEach(b=>b.onclick=()=>applyChip(b.dataset.chip));
 $("prev").onclick=()=>{page=Math.max(0,page-1);renderList()};$("next").onclick=()=>{if((page+1)*PAGE_SIZE<filtered.length)page++;renderList()};
-$("quiz").onclick=()=>{if(!words.length)return;const w=words[Math.floor(Math.random()*words.length)];const answer=prompt(`随机测试｜${w.level}\n\n${w.word}\n\n请输入它的假名读音：`);if(answer!==null)alert(answer.trim()===w.reading?`正确！${w.word}：${w.reading}`:`再记一下：${w.word} = ${w.reading}\n释义：${gloss(w)}`);selectWord(w.id)};
+$("quiz").onclick=()=>{const pool=filtered.length?filtered:words;if(!pool.length)return;const w=pool[Math.floor(Math.random()*pool.length)];const answer=prompt(`随机测试｜${w.level} ${w.cls}\n\n${w.word}\n\n请输入它的假名读音：`);if(answer!==null)alert(answer.trim()===w.reading?`正确！${w.word}：${w.reading}`:`再记一下：${w.word} = ${w.reading}\n释义：${(w.zh||w.meanings||[]).join("；")}`);selectWord(w.id)};
+load();
 load();
 </script>
 </body>

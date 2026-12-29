@@ -1,0 +1,78 @@
+{
+ "generated_at": "2026-12-29T07:22:51.149215+00:00",
+ "source_total": 7808,
+ "exact_duplicates_removed": 0,
+ "manual_added": 131,
+ "total_retained": 7939,
+ "core_total": 6986,
+ "extended_total": 953,
+ "class_counts": {
+  "A": 1742,
+  "B": 996,
+  "C": 2234,
+  "一般": 2014,
+  "D": 953
+ },
+ "exam_counts": {
+  "高": 2338,
+  "中": 3553,
+  "低": 2048
+ },
+ "life_counts": {
+  "高": 3158,
+  "中": 3426,
+  "低": 1355
+ },
+ "level_counts_all": {
+  "N5": 674,
+  "N4": 646,
+  "N3": 1737,
+  "N2": 1812,
+  "N1": 3070
+ },
+ "level_counts_core": {
+  "N5": 674,
+  "N4": 644,
+  "N3": 1734,
+  "N2": 1509,
+  "N1": 2425
+ },
+ "level_counts_extended": {
+  "N5": 0,
+  "N4": 2,
+  "N3": 3,
+  "N2": 303,
+  "N1": 645
+ },
+ "review_total": 699,
+ "review_reason_counts": {
+  "near_exam_threshold": 306,
+  "near_life_threshold": 319,
+  "no_wordfreq": 15,
+  "no_written_or_novel": 74
+ },
+ "data_flag_counts": {
+  "zh_mt": 796,
+  "example_mt": 7220,
+  "variant_reading": 230
+ },
+ "field_coverage": {
+  "zh": 7939,
+  "pitch": 6671,
+  "examples": 7406,
+  "examples_with_zh": 7406,
+  "collocations": 131,
+  "synonyms": 0
+ },
+ "method": {
+  "exam_score": "0.30*level + 0.25*wikipedia_norm + 0.15*pos + 0.15*wordfreq_norm + 0.15*novel_norm",
+  "life_score": "0.58*wordfreq_norm + 0.17*novel_norm + 0.15*scene_match + 0.10*wikipedia_norm",
+  "thresholds": {
+   "exam_high": 0.62,
+   "exam_mid": 0.5,
+   "life_high": 0.48,
+   "life_mid": 0.36
+  },
+  "note": "规则初筛，不是JLPT官方频率统计；详见 data/README.md"
+ }
+}
