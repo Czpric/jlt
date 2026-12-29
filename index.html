@@ -25,11 +25,14 @@
         <button class="nav-btn" data-route="manage">词库管理</button>
       </nav>
       <div class="topbar-actions">
-        <label class="toggle">
-          <input type="checkbox" id="toggleRomaji">
-          <span>罗马音</span>
-        </label>
-        <button class="btn ghost" id="themeBtn" type="button">切换护眼模式</button>
+        <button class="btn ghost settings-toggle" id="settingsToggle" type="button" aria-label="显示设置" aria-expanded="false" title="显示设置">⚙</button>
+        <div class="settings-panel" id="settingsPanel">
+          <label class="toggle">
+            <input type="checkbox" id="toggleRomaji">
+            <span>罗马音</span>
+          </label>
+          <button class="btn ghost" id="themeBtn" type="button">切换护眼模式</button>
+        </div>
       </div>
     </header>
 

@@ -47,11 +47,13 @@ export function renderHome(state) {
       <p class="muted" style="margin:0">以日语单词为核心的系统化学习书 · 考试重要度与生活重要度分别判断 · N5–N1</p>
     </div>
     <section class="grid-stats">
-      <div class="card"><div class="stat-num">${(daily.studiedIds || []).length}</div><div class="stat-label">今日学习</div></div>
+      <div class="card"><div class="stat-num">${(daily.learnedIds || []).length}</div><div class="stat-label">今日新学</div></div>
+      <div class="card"><div class="stat-num">${(daily.reviewedIds || []).length}</div><div class="stat-label">今日复习</div></div>
       <div class="card"><div class="stat-num">${dueWords.length}</div><div class="stat-label">待复习词条</div></div>
-      <div class="card"><div class="stat-num">${learnedCount} / ${words.length}</div><div class="stat-label">总学习进度</div></div>
+      <div class="card"><div class="stat-num">${learnedCount} / ${words.length}</div><div class="stat-label">总学习进度（已学）</div></div>
       <div class="card"><div class="stat-num">${savedWords.length}</div><div class="stat-label">收藏单词</div></div>
     </section>
+    <p class="muted stats-note">统计口径：完成一次训练评分或点击「标记已学」才计入已学；首次计入「今日新学」，之后评分计入「今日复习」。浏览、点击发音、展开详情不计入学习统计。</p>
 
     <section class="grid-levels">${levelCards}</section>
 
@@ -270,7 +272,7 @@ export function renderWordDetail(w, state) {
     <div class="row" style="margin-top:12px">
       <button class="btn primary" id="playWordBtn" type="button">▶ 正常发音</button>
       <button class="btn" id="playWordSlowBtn" type="button">🐢 慢速发音</button>
-      <button class="btn" id="markLearnedBtn" type="button">${p.learned ? "已标记学习" : "标记已学"}</button>
+      <button class="btn" id="markLearnedBtn" type="button" ${p.learned ? "disabled" : ""}>${p.learned ? "已标记学习" : "标记已学"}</button>
     </div>
 
     <div class="section">
@@ -291,107 +293,160 @@ export function renderWordDetail(w, state) {
 }
 
 export function renderStudy(state) {
-  const { studyMode, queue, queueIndex, revealBack, feedback, listeningOptions, prefs } = state;
+  const { studyMode, queue, queueIndex, revealBack, listeningOptions, prefs } = state;
+  const session = state.session || { total: 0, correct: 0, wrong: 0, wrongIds: [], finished: false };
+  const answeredResult = state.answeredResult || null;
   const modeTabs = STUDY_MODES.map((m) => `
     <button class="chip ${studyMode === m.id ? "active" : ""}" data-study-mode="${m.id}" type="button">${m.name}</button>
   `).join("");
 
-  const current = queue[queueIndex] || null;
-  let body = `<p class="muted">当前模式下没有待训练词条。可以到“单词目录”调整等级/筛选后开始，或切换其他训练模式。</p>`;
-  const autoGraded = studyMode === "dictation" || studyMode === "listening";
+  const header = `
+    <div class="card" style="margin-bottom:14px">
+      <div class="row">${modeTabs}</div>
+      <p class="muted" style="margin:10px 0 0">等级筛选：${state.filters.level === "ALL" ? "全部等级" : state.filters.level}（可在“单词目录”调整） · 每轮最多 20 词${session.total ? ` · 本轮 ${Math.min(queueIndex + 1, session.total)} / ${session.total}` : ""}</p>
+    </div>
+  `;
 
-  if (current) {
-    if (studyMode === "flashcard" || studyMode === "browse") {
-      body = `
-        <div class="flashcard">
-          <div class="pill">${esc(current.level)} · 第 ${queueIndex + 1} / ${queue.length} 词</div>
-          <div class="hero-jp">${esc(current.word)}</div>
-          <div class="row">
-            <button class="btn primary" id="studyPlayBtn" type="button">▶ 发音</button>
-            <button class="btn" id="studySlowBtn" type="button">🐢 慢速</button>
-            ${studyMode === "flashcard" ? `<button class="btn" id="flipCardBtn" type="button">${revealBack ? "隐藏释义" : "显示释义与例句"}</button>` : ""}
-          </div>
-          ${(studyMode === "browse" || revealBack) ? `
-            <div style="margin-top:10px;max-width:640px">
-              <div class="hero-reading">${esc(current.reading)}</div>
-              ${prefs.showRomaji && current.romaji ? `<div class="hero-romaji">${esc(current.romaji)}</div>` : ""}
-              <div style="margin-top:6px"><b>${esc((current.zh || []).join("；") || "待补充")}</b></div>
-              ${current.examples[0] ? `<div class="example-box" style="margin-top:10px"><div class="example-ja">${renderRuby(current.examples[0].furigana)}</div><div class="example-zh">${esc(current.examples[0].zh || "")}</div></div>` : ""}
-            </div>
-          ` : ""}
+  if (session.finished && session.total > 0) {
+    const total = session.total;
+    const correct = session.correct || 0;
+    const wrong = session.wrong || 0;
+    const acc = total ? Math.round((correct / total) * 100) : 0;
+    const wrongWords = (session.wrongIds || []).map((id) => state.words.find((w) => w.id === id)).filter(Boolean);
+    return `${header}
+      <div class="card session-summary">
+        <h3>本轮训练完成</h3>
+        <div class="grid-stats">
+          <div class="card"><div class="stat-num">${total}</div><div class="stat-label">本轮词数</div></div>
+          <div class="card"><div class="stat-num">${correct}</div><div class="stat-label">答对 / 记得</div></div>
+          <div class="card"><div class="stat-num">${wrong}</div><div class="stat-label">答错 / 忘记</div></div>
+          <div class="card"><div class="stat-num">${acc}%</div><div class="stat-label">本轮正确率</div></div>
         </div>
-      `;
-    } else if (studyMode === "dictation") {
-      body = `
-        <div>
-          <div class="pill">${esc(current.level)} · 默写测试 · 第 ${queueIndex + 1} / ${queue.length} 词</div>
-          <h3 style="margin:12px 0 6px">中文释义：${esc((current.zh || []).join("；") || "待补充")}</h3>
+        ${wrongWords.length ? `<div class="section"><h3>本轮错词</h3><div class="row">${wrongWords.map((w) => `<span class="pill">${esc(w.word)}（${esc(w.reading)}）</span>`).join("")}</div></div>` : `<p class="muted">本轮全部答对或记住，继续保持。</p>`}
+        <div class="row" style="margin-top:14px">
+          <button class="btn primary" id="retryWrongBtn" type="button" ${wrongWords.length ? "" : "disabled"}>再练错词（${wrongWords.length}）</button>
+          <button class="btn" id="restartSessionBtn" type="button">再练一轮</button>
+          <button class="btn ghost" id="backToCatalogBtn" type="button">回单词目录</button>
+        </div>
+      </div>
+    `;
+  }
+
+  const current = queue[queueIndex] || null;
+  if (!current) {
+    return `${header}
+      <div class="card">
+        <p class="muted">当前模式下没有待训练词条。可以到“单词目录”调整等级/筛选后开始，或切换其他训练模式。</p>
+      </div>
+    `;
+  }
+
+  const stepLabel = `第 ${queueIndex + 1} / ${queue.length} 词`;
+  const autoGraded = studyMode === "dictation" || studyMode === "listening";
+  const nextLabel = queueIndex + 1 >= queue.length ? "查看本轮小结" : "下一题";
+  let body = "";
+
+  if (studyMode === "flashcard" || studyMode === "browse") {
+    body = `
+      <div class="flashcard">
+        <div class="pill">${esc(current.level)} · ${stepLabel}</div>
+        <div class="hero-jp">${esc(current.word)}</div>
+        <div class="row">
+          <button class="btn primary" id="studyPlayBtn" type="button">▶ 发音</button>
+          <button class="btn" id="studySlowBtn" type="button">🐢 慢速</button>
+          ${studyMode === "flashcard" ? `<button class="btn" id="flipCardBtn" type="button">${revealBack ? "隐藏释义" : "显示释义与例句"}</button>` : ""}
+        </div>
+        ${(studyMode === "browse" || revealBack) ? `
+          <div style="margin-top:10px;max-width:640px">
+            <div class="hero-reading">${esc(current.reading)}</div>
+            ${prefs.showRomaji && current.romaji ? `<div class="hero-romaji">${esc(current.romaji)}</div>` : ""}
+            <div style="margin-top:6px"><b>${esc((current.zh || []).join("；") || "待补充")}</b></div>
+            ${current.examples[0] ? `<div class="example-box" style="margin-top:10px"><div class="example-ja">${renderRuby(current.examples[0].furigana)}</div><div class="example-zh">${esc(current.examples[0].zh || "")}</div></div>` : ""}
+          </div>
+        ` : ""}
+      </div>
+    `;
+  } else if (studyMode === "dictation") {
+    body = `
+      <div>
+        <div class="pill">${esc(current.level)} · 默写测试 · ${stepLabel}</div>
+        <h3 style="margin:12px 0 6px">中文释义：${esc((current.zh || []).join("；") || "待补充")}</h3>
+        ${answeredResult ? `
+          <div class="notice ${answeredResult.ok ? "info" : "warn"}" style="margin:10px 0">${esc(answeredResult.text)}</div>
+          <div class="row"><button class="btn primary" id="nextQuestionBtn" type="button">${nextLabel}</button></div>
+        ` : `
           <form id="dictationForm" class="row">
             <input id="dictationInput" placeholder="输入日语单词或假名…" autocomplete="off" style="flex:1;padding:10px">
             <button class="btn primary" type="submit">提交核对</button>
           </form>
-          <p class="muted">答对/答错后会自动记录一次复习，并进入下一个词条。</p>
+          <p class="muted">提交后立即记录本次复习；确认答案后再点“下一题”，避免误触跳过。</p>
+        `}
+      </div>
+    `;
+  } else if (studyMode === "listening") {
+    body = `
+      <div>
+        <div class="pill">${esc(current.level)} · 听音辨词 · ${stepLabel}</div>
+        <div class="row" style="margin:12px 0">
+          <button class="btn primary" id="studyPlayBtn" type="button">▶ 播放日语发音</button>
+          <button class="btn" id="studySlowBtn" type="button">🐢 慢速播放</button>
         </div>
-      `;
-    } else if (studyMode === "listening") {
-      body = `
-        <div>
-          <div class="pill">${esc(current.level)} · 听音辨词 · 第 ${queueIndex + 1} / ${queue.length} 词</div>
-          <div class="row" style="margin:12px 0">
-            <button class="btn primary" id="studyPlayBtn" type="button">▶ 播放日语发音</button>
-            <button class="btn" id="studySlowBtn" type="button">🐢 慢速播放</button>
-          </div>
-          <div class="options-grid">
-            ${(listeningOptions || []).map((opt) => `
-              <button class="card option-btn" data-listen-pick="${esc(opt.id)}" type="button">
+        <div class="options-grid">
+          ${(listeningOptions || []).map((opt) => {
+            let cls = "";
+            if (answeredResult) {
+              if (opt.id === current.id) cls = "correct";
+              else if (answeredResult.selectedId === opt.id) cls = "wrong";
+            }
+            return `
+              <button class="card option-btn ${cls}" data-listen-pick="${esc(opt.id)}" type="button" ${answeredResult ? "disabled" : ""}>
                 <div class="jp-word">${esc(opt.word)}</div>
                 <div class="muted">${esc(opt.reading)} · ${esc((opt.zh || []).join("；"))}</div>
               </button>
-            `).join("")}
+            `;
+          }).join("")}
+        </div>
+        ${answeredResult ? `
+          <div class="notice ${answeredResult.ok ? "info" : "warn"}" style="margin-top:12px">${esc(answeredResult.text)}</div>
+          <div class="row" style="margin-top:10px"><button class="btn primary" id="nextQuestionBtn" type="button">${nextLabel}</button></div>
+        ` : ""}
+      </div>
+    `;
+  } else if (studyMode === "example") {
+    const ex = current.examples[0];
+    body = `
+      <div>
+        <div class="pill">${esc(current.level)} · 例句理解 · ${stepLabel}</div>
+        <div class="hero-jp">${esc(current.word)}</div>
+        ${ex ? `
+          <div class="example-box" style="margin-top:12px">
+            <div class="example-ja">${renderRuby(ex.furigana)}</div>
+            <div class="example-zh">${revealBack ? esc(ex.zh || "中文翻译待补充") : "点击“显示中文翻译”核对语境"}</div>
           </div>
-        </div>
-      `;
-    } else if (studyMode === "example") {
-      const ex = current.examples[0];
-      body = `
-        <div>
-          <div class="pill">${esc(current.level)} · 例句理解 · 第 ${queueIndex + 1} / ${queue.length} 词</div>
-          <div class="hero-jp">${esc(current.word)}</div>
-          ${ex ? `
-            <div class="example-box" style="margin-top:12px">
-              <div class="example-ja">${renderRuby(ex.furigana)}</div>
-              <div class="example-zh">${revealBack ? esc(ex.zh || "中文翻译待补充") : "点击“显示中文翻译”核对语境"}</div>
-            </div>
-            <div class="row">
-              <button class="btn primary" id="studyPlayExBtn" type="button">▶ 播放例句</button>
-              <button class="btn" id="flipCardBtn" type="button">${revealBack ? "隐藏翻译" : "显示中文翻译"}</button>
-            </div>
-          ` : `<p class="muted">该词条暂无例句，可直接评分进入下一个词条。</p>`}
-        </div>
-      `;
-    } else if (studyMode === "mistakes") {
-      const p = state.progressMap[current.id] || {};
-      body = `
-        <div class="flashcard">
-          <div class="pill due">错词复习 · 错误 ${p.lapses || 0} 次 · 第 ${queueIndex + 1} / ${queue.length} 词</div>
-          <div class="hero-jp">${esc(current.word)}</div>
-          <div class="hero-reading">${esc(current.reading)}</div>
-          <div>${esc((current.zh || []).join("；") || "待补充")}</div>
-          <button class="btn primary" id="studyPlayBtn" type="button">▶ 发音</button>
-        </div>
-      `;
-    }
+          <div class="row">
+            <button class="btn primary" id="studyPlayExBtn" type="button">▶ 播放例句</button>
+            <button class="btn" id="flipCardBtn" type="button">${revealBack ? "隐藏翻译" : "显示中文翻译"}</button>
+          </div>
+        ` : `<p class="muted">该词条暂无例句，可直接评分进入下一个词条。</p>`}
+      </div>
+    `;
+  } else if (studyMode === "mistakes") {
+    const p = state.progressMap[current.id] || {};
+    body = `
+      <div class="flashcard">
+        <div class="pill due">错词复习 · 错误 ${p.lapses || 0} 次 · ${stepLabel}</div>
+        <div class="hero-jp">${esc(current.word)}</div>
+        <div class="hero-reading">${esc(current.reading)}</div>
+        <div>${esc((current.zh || []).join("；") || "待补充")}</div>
+        <button class="btn primary" id="studyPlayBtn" type="button">▶ 发音</button>
+      </div>
+    `;
   }
 
-  return `
-    <div class="card" style="margin-bottom:14px">
-      <div class="row">${modeTabs}</div>
-      <p class="muted" style="margin:10px 0 0">等级筛选：${state.filters.level === "ALL" ? "全部等级" : state.filters.level}（可在“单词目录”调整）</p>
-    </div>
+  return `${header}
     <div class="card">
-      ${feedback ? `<div class="notice info" style="margin-bottom:12px">${esc(feedback)}</div>` : ""}
       ${body}
-      ${current && !autoGraded ? `
+      ${!autoGraded ? `
         <div class="section">
           <h3>间隔重复评分（SM-2）</h3>
           <div class="row">

@@ -23,6 +23,14 @@ function openDB() {
   });
 }
 
+function normalizeDaily(cur) {
+  return {
+    learnedIds: Array.isArray(cur?.learnedIds) ? cur.learnedIds : [],
+    reviewedIds: Array.isArray(cur?.reviewedIds) ? cur.reviewedIds : [],
+    recentIds: Array.isArray(cur?.recentIds) ? cur.recentIds : []
+  };
+}
+
 export const storage = {
   getPrefs() {
     try {
@@ -56,20 +64,22 @@ export const storage = {
     const key = todayKey();
     try {
       const all = JSON.parse(localStorage.getItem(LS_DAILY) || "{}");
-      return all[key] || { studiedIds: [], reviewedIds: [], recentIds: [] };
+      return normalizeDaily(all[key]);
     } catch {
-      return { studiedIds: [], reviewedIds: [], recentIds: [] };
+      return normalizeDaily(null);
     }
   },
 
-  recordStudyEvent(wordId, type = "study") {
+  recordStudyEvent(wordId, type = "learn") {
     const key = todayKey();
     let all = {};
     try { all = JSON.parse(localStorage.getItem(LS_DAILY) || "{}"); } catch { all = {}; }
-    const cur = all[key] || { studiedIds: [], reviewedIds: [], recentIds: [] };
-    if (type === "study" && !cur.studiedIds.includes(wordId)) cur.studiedIds.push(wordId);
+    const cur = normalizeDaily(all[key]);
+    if (type === "learn" && !cur.learnedIds.includes(wordId)) cur.learnedIds.push(wordId);
     if (type === "review" && !cur.reviewedIds.includes(wordId)) cur.reviewedIds.push(wordId);
-    cur.recentIds = [wordId, ...cur.recentIds.filter((id) => id !== wordId)].slice(0, 12);
+    if (type === "learn" || type === "review") {
+      cur.recentIds = [wordId, ...cur.recentIds.filter((id) => id !== wordId)].slice(0, 12);
+    }
     all[key] = cur;
     localStorage.setItem(LS_DAILY, JSON.stringify(all));
     return cur;

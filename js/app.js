@@ -8,6 +8,8 @@ import { renderHome, renderCatalog, renderCatalogBody, renderStudy, renderManage
 const LEVEL_RANK = { N5: 1, N4: 2, N3: 3, N2: 4, N1: 5 };
 const CLASS_RANK = { A: 0, B: 1, C: 2, "一般": 3, D: 4, "待核实": 5 };
 const PAGE_SIZE = 30;
+const STUDY_SESSION_SIZE = 20;
+const emptySession = () => ({ total: 0, correct: 0, wrong: 0, wrongIds: [], finished: false });
 
 const defaultFilters = () => ({
   q: "",
@@ -37,7 +39,8 @@ const state = {
   queue: [],
   queueIndex: 0,
   revealBack: false,
-  feedback: "",
+  answeredResult: null,
+  session: emptySession(),
   listeningOptions: [],
   backups: [],
   manageMsg: "",
@@ -120,14 +123,27 @@ function recomputeFiltered() {
   }
 }
 
-function prepareStudyQueue(mode = state.studyMode) {
-  state.studyMode = mode;
-  state.queue = buildQueue(state.words, state.progressMap, mode, state.filters.level);
+function resetSessionForQueue(queue) {
+  state.queue = queue.slice(0, STUDY_SESSION_SIZE);
   state.queueIndex = 0;
   state.revealBack = false;
-  state.feedback = "";
+  state.answeredResult = null;
+  state.session = { total: state.queue.length, correct: 0, wrong: 0, wrongIds: [], finished: false };
   const cur = state.queue[0];
   state.listeningOptions = cur ? buildListeningOptions(cur, state.words) : [];
+}
+
+function prepareStudyQueue(mode = state.studyMode) {
+  state.studyMode = mode;
+  const full = buildQueue(state.words, state.progressMap, mode, state.filters.level);
+  resetSessionForQueue(full);
+}
+
+function startWrongSession() {
+  const ids = new Set(state.session.wrongIds || []);
+  if (!ids.size) return;
+  resetSessionForQueue(state.words.filter((w) => ids.has(w.id)));
+  render();
 }
 
 function syncCatalogControls() {
@@ -330,7 +346,6 @@ function toggleWordExpand(id, { speak = false } = {}) {
     return;
   }
   state.selectedId = id;
-  state.daily = storage.recordStudyEvent(id, "study");
   updateCatalogBody();
   if (speak) audio.speak(w.word, { rate: 0.95, audioUrl: w.audioUrl });
   maybeScrollExpanded(id);
@@ -380,9 +395,10 @@ function bindCatalogBody() {
   if (learnBtn) {
     learnBtn.onclick = () => {
       const prevP = state.progressMap[curWord.id] || createDefaultProgress(curWord.id);
+      if (prevP.learned) return;
       state.progressMap[curWord.id] = { ...prevP, learned: true, lastStudiedAt: Date.now() };
       storage.saveProgressMap(state.progressMap);
-      state.daily = storage.recordStudyEvent(curWord.id, "study");
+      state.daily = storage.recordStudyEvent(curWord.id, "learn");
       updateCatalogBody();
     };
   }
@@ -395,25 +411,65 @@ function bindCatalogBody() {
   });
 }
 
-function gradeAndAdvance(quality, feedbackText = "") {
-  const cur = state.queue[state.queueIndex];
-  if (!cur) return;
+function applyReview(cur, quality) {
   const prev = state.progressMap[cur.id] || createDefaultProgress(cur.id);
+  const wasLearned = Boolean(prev.learned);
   state.progressMap[cur.id] = reviewProgress(prev, quality);
   storage.saveProgressMap(state.progressMap);
-  state.daily = storage.recordStudyEvent(cur.id, "review");
-  state.feedback = feedbackText;
-  state.queueIndex = (state.queueIndex + 1) % Math.max(1, state.queue.length);
+  state.daily = storage.recordStudyEvent(cur.id, wasLearned ? "review" : "learn");
+  const ok = quality >= 1;
+  if (ok) {
+    state.session.correct += 1;
+  } else {
+    state.session.wrong += 1;
+    if (!state.session.wrongIds.includes(cur.id)) state.session.wrongIds.push(cur.id);
+  }
+  return ok;
+}
+
+function advanceQueue() {
+  state.answeredResult = null;
   state.revealBack = false;
+  if (state.queueIndex + 1 >= state.queue.length) {
+    state.queueIndex = state.queue.length;
+    state.session.finished = true;
+    state.listeningOptions = [];
+    render();
+    return;
+  }
+  state.queueIndex += 1;
   const next = state.queue[state.queueIndex];
   state.listeningOptions = next ? buildListeningOptions(next, state.words) : [];
   render();
+}
+
+function recordAnswer(ok, text, selectedId = null) {
+  const cur = state.queue[state.queueIndex];
+  if (!cur || state.answeredResult) return;
+  applyReview(cur, ok ? 2 : 0);
+  state.answeredResult = { ok, text, selectedId };
+  render();
+}
+
+function gradeAndAdvance(quality) {
+  const cur = state.queue[state.queueIndex];
+  if (!cur || state.answeredResult) return;
+  applyReview(cur, quality);
+  advanceQueue();
 }
 
 function bindStudyEvents() {
   document.querySelectorAll("[data-study-mode]").forEach((btn) => {
     btn.onclick = () => { prepareStudyQueue(btn.dataset.studyMode); render(); };
   });
+
+  const retryWrong = document.getElementById("retryWrongBtn");
+  const restart = document.getElementById("restartSessionBtn");
+  const backCatalog = document.getElementById("backToCatalogBtn");
+  if (retryWrong) retryWrong.onclick = () => startWrongSession();
+  if (restart) restart.onclick = () => { prepareStudyQueue(state.studyMode); render(); };
+  if (backCatalog) backCatalog.onclick = () => { state.route = "catalog"; state.selectedId = null; render(); };
+
   const current = state.queue[state.queueIndex];
   if (!current) return;
   const sp = document.getElementById("studyPlayBtn");
@@ -427,6 +483,9 @@ function bindStudyEvents() {
   }
   if (flip) flip.onclick = () => { state.revealBack = !state.revealBack; render(); };
 
+  const nextBtn = document.getElementById("nextQuestionBtn");
+  if (nextBtn) nextBtn.onclick = () => advanceQueue();
+
   const dForm = document.getElementById("dictationForm");
   if (dForm) {
     dForm.onsubmit = (e) => {
@@ -435,25 +494,20 @@ function bindStudyEvents() {
       const ans = (input?.value || "").trim();
       if (!ans) return;
       const ok = ans === current.word || current.readings.includes(ans);
-      gradeAndAdvance(
-        ok ? 2 : 0,
-        ok ? `正确！${current.word}（${current.reading}）` : `答案：${current.word}（${current.reading}）`
-      );
+      recordAnswer(ok, ok ? `正确！${current.word}（${current.reading}）` : `答案：${current.word}（${current.reading}）`);
     };
   }
 
   document.querySelectorAll("[data-listen-pick]").forEach((btn) => {
     btn.onclick = () => {
+      if (state.answeredResult) return;
       const ok = btn.dataset.listenPick === current.id;
-      gradeAndAdvance(
-        ok ? 2 : 0,
-        ok ? `听音正确！${current.word}（${current.reading}）` : `正确词条是：${current.word}（${current.reading}）`
-      );
+      recordAnswer(ok, ok ? `听音正确！${current.word}（${current.reading}）` : `正确词条是：${current.word}（${current.reading}）`, btn.dataset.listenPick);
     };
   });
 
   document.querySelectorAll("[data-rate-q]").forEach((btn) => {
-    btn.onclick = () => gradeAndAdvance(Number(btn.dataset.rateQ), "");
+    btn.onclick = () => gradeAndAdvance(Number(btn.dataset.rateQ));
   });
 }
 
@@ -578,14 +632,37 @@ function initGlobalControls() {
       render();
     };
   });
+
+  const settingsToggle = document.getElementById("settingsToggle");
+  const settingsPanel = document.getElementById("settingsPanel");
+  const closeSettings = () => {
+    if (!settingsPanel || !settingsToggle) return;
+    settingsPanel.classList.remove("open");
+    settingsToggle.setAttribute("aria-expanded", "false");
+  };
+  if (settingsToggle && settingsPanel) {
+    settingsToggle.onclick = (e) => {
+      e.stopPropagation();
+      const open = settingsPanel.classList.toggle("open");
+      settingsToggle.setAttribute("aria-expanded", String(open));
+    };
+    document.addEventListener("click", (e) => {
+      if (!settingsPanel.classList.contains("open")) return;
+      if (settingsPanel.contains(e.target) || settingsToggle.contains(e.target)) return;
+      closeSettings();
+    });
+  }
+
   document.getElementById("themeBtn").onclick = () => {
     state.prefs.theme = state.prefs.theme === "dark" ? "paper" : "dark";
     storage.savePrefs(state.prefs);
     applyPrefs();
+    closeSettings();
   };
   document.getElementById("toggleRomaji").onchange = (e) => {
     state.prefs.showRomaji = e.target.checked;
     storage.savePrefs(state.prefs);
+    closeSettings();
     render();
   };
 }
