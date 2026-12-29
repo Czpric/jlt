@@ -1,40 +1,82 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#101827"><title>日语发音实验室｜食べる</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#111827">
+<title>日本語 Vocabulary Lab｜N5–N1 全词库</title>
 <style>
-:root{--bg:#0b1220;--panel:#121e30;--ink:#edf4ff;--muted:#9eafc5;--mint:#80e0c0;--line:#293a51}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% 0%,#203650 0,transparent 42%),var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,"Noto Sans SC",sans-serif}
-main{max-width:900px;margin:auto;padding:28px 20px 65px}.top{display:flex;justify-content:space-between;color:var(--muted);font-size:13px}.tag{border:1px solid var(--line);border-radius:99px;padding:5px 11px}
-h1{font-size:clamp(32px,7vw,54px);line-height:1.15;margin:34px 0 8px}.sub,.meaning,.note{color:var(--muted)}
-.hero,.card{background:linear-gradient(145deg,#17283d,#101b2c);border:1px solid var(--line);border-radius:22px;padding:24px;margin:16px 0}
-.word{font-size:clamp(56px,12vw,86px);font-weight:750;letter-spacing:.08em;line-height:1.2}.kana{font-size:20px;color:var(--mint);letter-spacing:.18em}
-.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}button{background:var(--mint);color:#092019;border:0;border-radius:13px;padding:12px 18px;font-weight:750;font-size:15px;cursor:pointer}button.secondary{background:#25374e;color:var(--ink);border:1px solid #3a506a}
-h2{font-size:21px;margin:0 0 14px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}.tile{background:#0d1828;border:1px solid var(--line);border-radius:15px;padding:16px}.tile b{display:block;color:var(--mint);font-size:18px;margin-bottom:5px}
-.pitch{display:flex;align-items:end;gap:10px;height:145px;padding:10px}.mora{flex:1;text-align:center;color:var(--muted)}.dot{height:85px;display:flex;align-items:end;justify-content:center;border-bottom:2px solid #62758e}.dot span{display:block;width:100%;max-width:100px;border-radius:9px 9px 0 0;background:var(--mint)}.low span{height:30px}.high span{height:78px}.mora strong{display:block;color:var(--ink);font-size:22px;margin-top:7px}
-.tip{border-left:3px solid var(--mint);padding:8px 14px;margin:10px 0}.sentence{font-size:22px;margin:6px 0}.footer{text-align:center;color:var(--muted);font-size:12px;margin-top:30px}
-@media(max-width:540px){main{padding:20px 14px 50px}.hero,.card{padding:19px}}
-</style></head>
-<body><main>
-<div class="top"><span>日本語 · PRONUNCIATION LAB</span><span class="tag">JLPT N5 · 动词</span></div>
-<h1>今天学会一个词。</h1><p class="sub">从声音、音调到口腔动作，拆解日语单词。</p>
-<section class="hero"><div class="kana">た・べ・る　/　TA · BE · RU</div><div class="word">食べる</div><div class="meaning">たべる · taberu · 吃、食用（他动词・一段动词）</div>
-<div class="actions"><button onclick="speak('食べる',.82)">▶ 播放单词</button><button class="secondary" onclick="speak('た、べ、る',.68)">慢速跟读</button></div><p class="note">语音由浏览器日语语音合成生成；音色取决于设备安装的日语语音。</p></section>
-<section class="card"><h2>① 东京式音调：中高型（②型）</h2>
-<div class="pitch"><div class="mora"><div class="dot low"><span></span></div><strong>た</strong><small>低</small></div><div class="mora"><div class="dot high"><span></span></div><strong>べ</strong><small>高</small></div><div class="mora"><div class="dot low"><span></span></div><strong>る</strong><small>低</small></div></div>
-<p>音高变化：<b>低 → 高 → 低</b>。第一拍「た」低，第二拍「べ」升高，第三拍「る」降下来。不要把每一拍都读成重音。</p></section>
-<section class="card"><h2>② 分拍发音技巧</h2><div class="grid">
-<div class="tile"><b>た · ta</b>清音 /ta/。舌尖轻触上齿龈后方，短促、清楚地发出。</div>
-<div class="tile"><b>べ · be</b>浊音 /be/。双唇闭合后打开，声带振动；音高比「た」高。</div>
-<div class="tile"><b>る · ru</b>日语轻弹音。舌尖在上齿龈附近轻触一下；不要卷舌，也不要发成英语 R。</div>
-</div><div class="tip">节奏提示：三个假名各占一拍，保持均匀时长；「る」不要拖长。</div></section>
-<section class="card"><h2>③ 放进句子里练习</h2><p class="sentence">毎朝パンを食べます。</p><p class="meaning">まいあさ パンを たべます。｜我每天早上吃面包。</p><div class="actions"><button onclick="speak('毎朝パンを食べます。',.88)">▶ 播放例句</button><button class="secondary" onclick="speak('毎朝パンを食べます。',.68)">慢速播放</button></div></section>
-<section class="card"><h2>④ 跟读挑战</h2><p>先听标准节奏，再自己读出「た・べ・る」。音高不是音量：不要把「べ」喊得更响，只需自然提高音高。</p><div class="actions"><button onclick="repeat()">开始 3 次跟读</button><button class="secondary" onclick="stop()">停止播放</button></div><p class="note" id="status" aria-live="polite">准备好后开始练习。</p></section>
-<div class="footer">日语发音实验室 · 学习示例页</div></main>
+:root{color-scheme:dark;--bg:#0b1020;--panel:#141c2e;--panel2:#1b2740;--text:#edf2ff;--muted:#a8b4cc;--line:#2b3853;--accent:#8b9cff;--green:#76d7b2}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#0b1020,#101a2d 55%,#111827);color:var(--text);font:15px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{padding:30px 18px 20px;max-width:1100px;margin:auto}h1{font-size:clamp(25px,5vw,38px);line-height:1.2;margin:0 0 8px}h2{font-size:19px;margin:0 0 12px}.sub{color:var(--muted);margin:0}
+main{max-width:1100px;margin:auto;padding:0 18px 50px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0 20px}.stat,.panel,.word{background:rgba(20,28,46,.94);border:1px solid var(--line);border-radius:16px}.stat{padding:13px}.stat b{display:block;font-size:22px}.stat span,.muted{color:var(--muted);font-size:13px}
+.panel{padding:16px;margin-bottom:14px}.toolbar{display:grid;grid-template-columns:1fr 140px 140px;gap:9px}.toolbar input,.toolbar select,.toolbar button,.action{font:inherit;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:11px 12px;min-width:0}.toolbar input{width:100%}button{cursor:pointer}button:hover{border-color:var(--accent)}button:disabled{opacity:.45;cursor:not-allowed}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(290px,.8fr);gap:14px;align-items:start}.list{display:grid;gap:8px}.word{padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;cursor:pointer;text-align:left;width:100%;color:var(--text)}.word.active{border-color:var(--accent);background:#202c48}.word-main{min-width:0}.word-jp{font-size:19px;font-weight:700}.word-read{color:var(--muted);font-size:13px}.word-meaning{font-size:13px;color:#d2dbed;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:480px}.tag{font-size:11px;color:#c9d1ff;border:1px solid #495582;border-radius:20px;padding:3px 8px;white-space:nowrap}
+.detail{position:sticky;top:12px}.bigword{font-size:34px;font-weight:750;margin:3px 0}.reading{font-size:18px;color:#c4ceff}.meaning{font-size:16px;margin:12px 0}.section{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}.section h3{font-size:13px;color:#b9c5df;margin:0 0 6px}.example{background:#0f1728;border-radius:10px;padding:10px;margin:8px 0}.example .ja{font-size:17px}.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.action{padding:8px 11px;font-size:13px}.primary{background:#354477;border-color:#6174bd}.smallnote{font-size:12px;color:var(--muted)}.pager{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px}.pager button{background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:8px 12px;color:var(--text)}.empty{color:var(--muted);padding:25px;text-align:center}.hidden{display:none}.levelbar{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px}.levelbar button{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:20px;padding:6px 12px}.levelbar button.on{background:#354477;border-color:#7183d6}
+@media(max-width:760px){.layout{grid-template-columns:1fr}.detail{position:static;grid-row:1}.toolbar{grid-template-columns:1fr 1fr}.toolbar input{grid-column:1/-1}.stats{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<header>
+<h1>日本語 Vocabulary Lab</h1>
+<p class="sub">JLPT N5–N1 全等级词汇库 · 搜索、发音、例句、测试与复习</p>
+<div class="stats">
+ <div class="stat"><b id="total">7,808</b><span>参考词条</span></div>
+ <div class="stat"><b id="shown">—</b><span>当前筛选结果</span></div>
+ <div class="stat"><b id="saved">0</b><span>已收藏</span></div>
+</div>
+</header>
+<main>
+<div class="panel">
+ <div class="toolbar">
+  <input id="search" placeholder="搜索日语、假名、罗马音或英文释义…" autocomplete="off">
+  <select id="level"><option value="ALL">全部等级</option><option>N5</option><option>N4</option><option>N3</option><option>N2</option><option>N1</option></select>
+  <select id="mode"><option value="all">全部词条</option><option value="saved">我的收藏</option></select>
+ </div>
+ <div class="levelbar" style="margin-top:12px">
+  <button class="on" data-level="ALL">全部</button><button data-level="N5">N5</button><button data-level="N4">N4</button><button data-level="N3">N3</button><button data-level="N2">N2</button><button data-level="N1">N1</button>
+  <button id="quiz">随机测试</button>
+ </div>
+ <p class="smallnote" id="loadStatus">正在载入 N5–N1 词库…首次加载需要联网。</p>
+</div>
+<div class="layout">
+ <section>
+  <div id="wordList" class="list"><div class="empty">正在载入词库…</div></div>
+  <div class="pager"><button id="prev">上一页</button><span id="pageInfo" class="smallnote">—</span><button id="next">下一页</button></div>
+ </section>
+ <aside class="panel detail" id="detail">
+  <div class="empty">从左侧选择一个单词，查看词义、例句并练习发音。</div>
+ </aside>
+</div>
+<div class="panel" style="margin-top:16px">
+ <h2>词库说明与来源</h2>
+ <p class="smallnote">本网站使用 OpenJLPT 社区整理词库作为 N5–N1 参考数据。JLPT 官方自 2010 年起未再发布官方完整词汇清单，因此等级是参考归类，不代表官方指定范围。</p>
+ <p class="smallnote">数据来源：<a href="https://github.com/evanclan/OpenJLPT" target="_blank" rel="noopener">OpenJLPT</a>，CC BY-SA 4.0。词库包含词条、读音、罗马音、英文释义、词性及部分例句。中文精细释义、核心语义、语境、近义词辨析、记忆逻辑和逐词音调尚需进一步校对补充。</p>
+</div>
+</main>
 <script>
-let token=0;
-function speak(text,rate=.82){if(!window.speechSynthesis){alert('当前浏览器不支持语音合成。');return}speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(text);u.lang='ja-JP';u.rate=rate;let vs=speechSynthesis.getVoices();u.voice=vs.find(v=>v.lang.toLowerCase()==='ja-jp')||vs.find(v=>v.lang.toLowerCase().startsWith('ja'))||null;speechSynthesis.speak(u)}
-function stop(){token++;speechSynthesis.cancel();document.getElementById('status').textContent='已停止。'}
-async function repeat(){let id=++token; speechSynthesis.cancel();let s=document.getElementById('status');for(let i=1;i<=3;i++){if(id!==token)return;s.textContent='第 '+i+' 次：请跟读「た・べ・る」';await new Promise(done=>{let u=new SpeechSynthesisUtterance('食べる');u.lang='ja-JP';u.rate=.72;u.onend=done;u.onerror=done;speechSynthesis.speak(u)});if(id!==token)return;await new Promise(r=>setTimeout(r,900))}s.textContent='练习完成！再注意一次低—高—低的音调。'}
-</script></body></html>
+const LEVELS=["n5","n4","n3","n2","n1"];
+let words=[], filtered=[], page=0, selected=null, activeLevel="ALL";
+const PAGE_SIZE=30, $=id=>document.getElementById(id);
+const savedSet=new Set(JSON.parse(localStorage.getItem("vocab-saved")||"[]"));
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const gloss=w=>(w.meanings||[]).join("；")||"暂无释义";
+function speech(text,rate=0.86){if(!("speechSynthesis"in window)){alert("当前浏览器不支持语音合成");return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang="ja-JP";u.rate=rate;const vs=speechSynthesis.getVoices();u.voice=vs.find(v=>v.lang==="ja-JP")||vs.find(v=>v.lang.startsWith("ja"))||null;speechSynthesis.speak(u)}
+function posLabel(p){const map={v1:"一段动词",v5:"五段动词",vk:"不规则动词",vs:"する动词",vt:"他动词",vi:"自动词",n:"名词","adj-i":"い形容词","adj-na":"な形容词",adv:"副词",exp:"表达"};return map[p]||p}
+function filterWords(){const q=$("search").value.trim().toLowerCase(),lv=$("level").value,onlySaved=$("mode").value==="saved";filtered=words.filter(w=>(lv==="ALL"||w.level===lv)&&(!onlySaved||savedSet.has(w.id))&&(!q||[w.word,w.reading,w.romaji,gloss(w)].join(" ").toLowerCase().includes(q)));page=0;renderList()}
+function renderList(){const start=page*PAGE_SIZE,items=filtered.slice(start,start+PAGE_SIZE);$("shown").textContent=filtered.length.toLocaleString();$("saved").textContent=savedSet.size.toLocaleString();$("wordList").innerHTML=items.length?items.map(w=>`<button class="word ${selected?.id===w.id?"active":""}" data-id="${esc(w.id)}"><span class="word-main"><span class="word-jp">${esc(w.word)}</span> <span class="word-read">${esc(w.reading)}</span><br><span class="word-meaning">${esc(gloss(w))}</span></span><span class="tag">${esc(w.level)}</span></button>`).join(""):'<div class="empty">没有找到符合条件的词条。</div>';$("pageInfo").textContent=filtered.length?`${start+1}–${Math.min(start+PAGE_SIZE,filtered.length)} / ${filtered.length}`:"0 条";$("prev").disabled=page===0;$("next").disabled=(page+1)*PAGE_SIZE>=filtered.length;document.querySelectorAll(".word").forEach(b=>b.addEventListener("click",()=>selectWord(b.dataset.id)))}
+function selectWord(id){selected=words.find(w=>w.id===id)||null;renderList();renderDetail()}
+function renderDetail(){const w=selected;if(!w){$("detail").innerHTML='<div class="empty">选择一个词条查看详情。</div>';return}
+const examples=(w.examples||[]).map(e=>`<div class="example"><div class="ja">${esc(e.ja)}</div>${e.en?`<div class="smallnote">${esc(e.en)}</div>`:""}<button class="action" data-say="${esc(e.ja)}">播放例句</button></div>`).join("")||'<p class="smallnote">该词条暂时没有收录例句。</p>';
+const senses=(w.senses||[]).slice(0,5).map(s=>`<li>${esc((s.glosses||[]).join("；"))} <span class="smallnote">${esc((s.pos||[]).join(", "))}</span></li>`).join("");
+$("detail").innerHTML=`<div class="tag">${esc(w.level)}</div><div class="bigword">${esc(w.word)}</div><div class="reading">${esc(w.reading)} <span class="smallnote">${esc(w.romaji||"")}</span></div><div class="meaning">${esc(gloss(w))}</div><div class="actions"><button class="action primary" id="speak">▶ 正常发音</button><button class="action" id="slow">🐢 慢速发音</button><button class="action" id="favorite">${savedSet.has(w.id)?"★ 已收藏":"☆ 收藏"}</button></div><div class="section"><h3>词性</h3><p>${(w.pos||[]).map(posLabel).map(esc).join("、")||"暂缺"}</p></div>${senses?`<div class="section"><h3>词义细项（词典释义）</h3><ul>${senses}</ul></div>`:""}<div class="section"><h3>例句</h3>${examples}</div><div class="section"><h3>发音与音调</h3><p class="smallnote">可使用设备的日语语音合成进行听音练习。此词库没有逐词东京式音调数据，因此不自动猜测音调；音调标注需逐词核验。</p></div><div class="section"><h3>深度解析状态</h3><p class="smallnote">当前已提供基础词典释义、词性与可用例句。核心语义、具体场景、固定搭配、活用变形、近义词辨析、使用注意及记忆逻辑需要逐词编写和校对，不会用模板臆造。</p></div>`;
+$("speak").onclick=()=>speech(w.word,.88);$("slow").onclick=()=>speech(w.word,.62);$("favorite").onclick=()=>{savedSet.has(w.id)?savedSet.delete(w.id):savedSet.add(w.id);localStorage.setItem("vocab-saved",JSON.stringify([...savedSet]));renderDetail();renderList()};document.querySelectorAll("[data-say]").forEach(b=>b.onclick=()=>speech(b.dataset.say,.82))}
+async function load(){try{const all=await Promise.all(LEVELS.map(async l=>{const r=await fetch(`https://cdn.jsdelivr.net/gh/evanclan/OpenJLPT@main/data/json/vocab/${l}.json`);if(!r.ok)throw Error(`${l.toUpperCase()} 下载失败`);return r.json()}));words=all.flat();$("total").textContent=words.length.toLocaleString();$("loadStatus").textContent=`词库载入完成：${words.length.toLocaleString()} 个参考词条。`;filterWords();if(words.length){const first=words.find(w=>w.word==="食べる")||words[0];selectWord(first.id)}}catch(e){$("loadStatus").textContent="词库加载失败。请检查网络连接后刷新页面。错误："+e.message;$("wordList").innerHTML='<div class="empty">暂时无法连接词库 CDN。请联网后刷新。</div>'}}
+$("search").addEventListener("input",filterWords);$("level").addEventListener("change",()=>{activeLevel=$("level").value;document.querySelectorAll("[data-level]").forEach(b=>b.classList.toggle("on",b.dataset.level===activeLevel));filterWords()});$("mode").addEventListener("change",filterWords);
+document.querySelectorAll("[data-level]").forEach(b=>b.onclick=()=>{$("level").value=b.dataset.level;activeLevel=b.dataset.level;document.querySelectorAll("[data-level]").forEach(x=>x.classList.toggle("on",x===b));filterWords()});
+$("prev").onclick=()=>{page=Math.max(0,page-1);renderList()};$("next").onclick=()=>{if((page+1)*PAGE_SIZE<filtered.length)page++;renderList()};
+$("quiz").onclick=()=>{if(!words.length)return;const w=words[Math.floor(Math.random()*words.length)];const answer=prompt(`随机测试｜${w.level}\n\n${w.word}\n\n请输入它的假名读音：`);if(answer!==null)alert(answer.trim()===w.reading?`正确！${w.word}：${w.reading}`:`再记一下：${w.word} = ${w.reading}\n释义：${gloss(w)}`);selectWord(w.id)};
+load();
+</script>
+</body>
+</html>
