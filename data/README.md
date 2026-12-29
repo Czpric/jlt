@@ -2,7 +2,7 @@
 
 本目录包含 `Czpric/jlt` 站点使用的优化词库、审计记录与构建方法。
 
-- 站点页面：`index.html`
+- 站点页面：`index.html`（现为多文件电子单词书架构：`styles/book.css`、`js/*.js`、`sw.js`、`manifest.webmanifest`）
 - 主数据：`data/vocab.json`（7,939 条，约 9.8 MB）
 - 生成脚本：`tools/build_vocab.py`
 - 人工补充词：`tools/manual_words.json`（131 条，由 `tools/make_manual.py` 生成）

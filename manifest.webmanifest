@@ -1,0 +1,17 @@
+{
+  "name": "日本語电子单词书 (JLPT N5–N1)",
+  "short_name": "日语单词书",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f6f3ec",
+  "theme_color": "#1f3a52",
+  "lang": "zh-CN",
+  "icons": [
+    {
+      "src": "icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
