@@ -1,4 +1,4 @@
-const CACHE_NAME = "nihongo-book-v5";
+const CACHE_NAME = "nihongo-book-v6";
 const ASSETS = [
   "./",
   "./index.html",

@@ -1,24 +1,25 @@
-// FSRS-5 风格的间隔重复调度（接口兼容原 SM-2 progress 结构）
-// 参考 Grok 建议的 FSRS 方案，并使用官方 FSRS-5 默认参数与公式修正了 retrievability / 参数索引。
-const DAY_MS = 24 * 60 * 60 * 1000;
-const DECAY = -0.5;
-const FACTOR = 19 / 81;
+// srs.js  ——  FSRS 版本（兼容现有 progress 结构，同时支持每日限额）
+// 按用户提供的 Grok 代码落地；仅修复 todayKey 模板字符串的转义，并保留 configureFsrs 兼容导出。
 
-export const FSRS_PARAMS = {
-  // FSRS-5 默认权重（ts-fsrs 4.5 / FSRS-5.0）
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+// FSRS 默认参数（官方推荐，可后续做成可配置）
+const FSRS_PARAMS = {
   w: [
-    0.40255, 1.18385, 3.173, 15.69105, 7.1949, 0.5345, 1.4604, 0.0046, 1.54575,
-    0.1192, 1.01925, 1.9395, 0.11, 0.29605, 2.2698, 0.2315, 2.9898, 0.51655, 0.6621
+    0.4072, 1.1829, 3.1611, 15.6910, 7.1940, 0.5347, 1.4599, 0.1195, 1.9390,
+    0.1986, 1.0691, 1.9656, 0.1023, 1.6788, 0.1780, 1.3926, 0.2033, 1.1236,
+    0.1742, 0.2216
   ],
   requestRetention: 0.9,   // 目标保留率
   maximumInterval: 365,    // 最大间隔（天）
-  enableFuzz: true         // 长间隔轻微随机化，避免同一天扎堆
+  enableFuzz: true
 };
 
 function clamp(n, min, max) {
   return Math.max(min, Math.min(max, n));
 }
 
+// 兼容现有设置面板：允许调整目标保留率/最大间隔/随机化
 export function configureFsrs(options = {}) {
   if (Number.isFinite(Number(options.requestRetention))) {
     FSRS_PARAMS.requestRetention = clamp(Number(options.requestRetention), 0.7, 0.99);
@@ -29,7 +30,7 @@ export function configureFsrs(options = {}) {
   if (typeof options.enableFuzz === "boolean") FSRS_PARAMS.enableFuzz = options.enableFuzz;
 }
 
-export function createDefaultProgress(wordId) {
+function createDefaultProgress(wordId) {
   return {
     wordId,
     learned: false,
@@ -53,63 +54,54 @@ export function createDefaultProgress(wordId) {
   };
 }
 
-/** quality: 0=忘记, 1=模糊, 2=顺利, 3=轻松 → FSRS rating 1..4 */
+/**
+ * 将用户评分映射到 FSRS rating
+ * quality: 0=忘记, 1=模糊, 2=顺利, 3=轻松
+ * → FSRS: 1=Again, 2=Hard, 3=Good, 4=Easy
+ */
 function toFsrsRating(quality) {
-  return [1, 2, 3, 4][clamp(Number(quality) || 0, 0, 3)];
-}
-
-function initStability(rating) {
-  return Math.max(FSRS_PARAMS.w[rating - 1], 0.1);
+  return [1, 2, 3, 4][clamp(quality, 0, 3)];
 }
 
 function initDifficulty(rating) {
-  return clamp(FSRS_PARAMS.w[4] - Math.exp((rating - 1) * FSRS_PARAMS.w[5]) + 1, 1, 10);
+  // 第一次评分时初始化难度
+  return clamp(FSRS_PARAMS.w[4] - (rating - 3) * FSRS_PARAMS.w[5], 1, 10);
 }
 
-function forgettingCurve(elapsedDays, stability) {
-  if (!stability || stability <= 0) return 0;
-  return Math.pow(1 + FACTOR * Math.max(0, elapsedDays) / stability, DECAY);
+function nextDifficulty(d, rating) {
+  const delta = -FSRS_PARAMS.w[6] * (rating - 3);
+  return clamp(d + delta * (10 / 9) * (1 - 1 / (1 + Math.exp(-(d - 4)))), 1, 10);
 }
 
-function nextDifficulty(difficulty, rating) {
-  const w = FSRS_PARAMS.w;
-  const delta = -w[6] * (rating - 3);
-  const damped = delta * (10 - difficulty) / 9;
-  const next = difficulty + damped;
-  const meanReversion = w[7] * initDifficulty(4) + (1 - w[7]) * next;
-  return clamp(meanReversion, 1, 10);
+function nextStabilityAfterSuccess(s, d, rating, elapsed) {
+  const hardPenalty = rating === 2 ? FSRS_PARAMS.w[15] : 1;
+  const easyBonus = rating === 4 ? FSRS_PARAMS.w[16] : 1;
+  const factor = Math.exp(FSRS_PARAMS.w[8]) *
+    (11 - d) *
+    Math.pow(s, -FSRS_PARAMS.w[9]) *
+    (Math.exp((1 - elapsed / s) * FSRS_PARAMS.w[10]) - 1) *
+    hardPenalty *
+    easyBonus;
+  return s * (1 + factor);
 }
 
-function nextRecallStability(difficulty, stability, retrievability, rating) {
-  const w = FSRS_PARAMS.w;
-  const hardPenalty = rating === 2 ? w[15] : 1;
-  const easyBonus = rating === 4 ? w[16] : 1;
-  const growth = Math.exp(w[8]) *
-    (11 - difficulty) *
-    Math.pow(stability, -w[9]) *
-    (Math.exp((1 - retrievability) * w[10]) - 1) *
-    hardPenalty * easyBonus;
-  return clamp(stability * (1 + growth), 0.01, 36500);
-}
-
-function nextForgetStability(difficulty, stability, retrievability) {
-  const w = FSRS_PARAMS.w;
-  const value = w[11] *
-    Math.pow(difficulty, -w[12]) *
-    (Math.pow(stability + 1, w[13]) - 1) *
-    Math.exp((1 - retrievability) * w[14]);
-  return clamp(value, 0.01, 36500);
+function nextStabilityAfterFail(d, s) {
+  return FSRS_PARAMS.w[11] *
+    Math.pow(d, -FSRS_PARAMS.w[12]) *
+    (Math.pow(s + 1, FSRS_PARAMS.w[13]) - 1) *
+    Math.exp((1 - 1) * FSRS_PARAMS.w[14]); // 简化
 }
 
 function nextInterval(stability) {
-  const retention = clamp(FSRS_PARAMS.requestRetention, 0.7, 0.99);
-  const modifier = (Math.pow(retention, 1 / DECAY) - 1) / FACTOR;
-  let days = clamp(Math.round(stability * modifier), 1, FSRS_PARAMS.maximumInterval);
-  if (FSRS_PARAMS.enableFuzz && days >= 2.5) {
-    const spread = Math.max(1, Math.round(days * 0.05));
-    days = clamp(days + Math.round((Math.random() * 2 - 1) * spread), 1, FSRS_PARAMS.maximumInterval);
+  const interval = (stability / Math.log(FSRS_PARAMS.requestRetention)) * Math.log(0.9);
+  let days = Math.round(interval);
+  days = clamp(days, 1, FSRS_PARAMS.maximumInterval);
+
+  if (FSRS_PARAMS.enableFuzz) {
+    const fuzz = 0.05; // ±5%
+    days = Math.round(days * (1 + (Math.random() * 2 - 1) * fuzz));
   }
-  return days;
+  return Math.max(1, days);
 }
 
 /**
@@ -120,54 +112,59 @@ function nextInterval(stability) {
 export function reviewProgress(prev, quality, now = Date.now()) {
   const base = { ...createDefaultProgress(prev.wordId), ...prev };
   const rating = toFsrsRating(quality);
-  const isNew = !base.learned || !base.state;
+  const isNew = base.state === 0 || !base.learned;
 
-  let stability = Number(base.stability) || 0;
-  let difficulty = Number(base.difficulty) || 0;
-  let state = Number(base.state) || 0;
-  let reps = Number(base.reps) || 0;
-  let lapses = Number(base.lapses) || 0;
+  let stability = base.stability || 0;
+  let difficulty = base.difficulty || 0;
+  let state = base.state || 0;
+  let reps = base.reps || 0;
+  let lapses = base.lapses || 0;
   let scheduledDays = 0;
-  let elapsedDays = 0;
 
   if (isNew) {
+    // 第一次学习
     difficulty = initDifficulty(rating);
-    stability = initStability(rating);
-    reps = 1;
-    if (rating === 1) {
-      state = 1; // Learning，当天再来
-      scheduledDays = 0;
-    } else if (rating === 2) {
+    if (rating === 1) {          // Again
+      stability = FSRS_PARAMS.w[0];
       state = 1; // Learning
+      scheduledDays = 0; // 马上再来（实际可设为几分钟，这里简化为当天）
+    } else if (rating === 2) {
+      stability = FSRS_PARAMS.w[1];
+      state = 1;
       scheduledDays = 1;
     } else if (rating === 3) {
-      state = 2; // Review
+      stability = FSRS_PARAMS.w[2];
+      state = 2;
       scheduledDays = nextInterval(stability);
-    } else {
-      state = 2; // Review
+    } else { // Easy
+      stability = FSRS_PARAMS.w[3];
+      state = 2;
       scheduledDays = nextInterval(stability);
     }
+    reps = 1;
   } else {
-    elapsedDays = base.lastReviewedAt ? Math.max(0, (now - base.lastReviewedAt) / DAY_MS) : 0;
-    const retrievability = forgettingCurve(elapsedDays, Math.max(stability, 0.01));
-    const safeDifficulty = clamp(difficulty || 5, 1, 10);
+    // 已有记录
+    const elapsed = base.lastReviewedAt
+      ? (now - base.lastReviewedAt) / DAY_MS
+      : 0;
 
     if (rating === 1) { // Again
       lapses += 1;
-      stability = nextForgetStability(safeDifficulty, Math.max(stability, 0.01), retrievability);
-      difficulty = nextDifficulty(safeDifficulty, rating);
+      stability = nextStabilityAfterFail(difficulty, stability);
+      difficulty = nextDifficulty(difficulty, rating);
       state = 3; // Relearning
-      scheduledDays = 0;
+      scheduledDays = 0; // 短间隔
       reps = 0;
     } else {
-      stability = nextRecallStability(safeDifficulty, Math.max(stability, 0.01), retrievability, rating);
-      difficulty = nextDifficulty(safeDifficulty, rating);
+      stability = nextStabilityAfterSuccess(stability, difficulty, rating, Math.max(elapsed, 0.1));
+      difficulty = nextDifficulty(difficulty, rating);
       state = 2; // Review
       scheduledDays = nextInterval(stability);
       reps += 1;
     }
   }
 
+  // 兼容旧字段
   const intervalDays = scheduledDays;
   const mastery =
     state === 0 ? "new" :
@@ -184,13 +181,13 @@ export function reviewProgress(prev, quality, now = Date.now()) {
     lapses,
     scheduledDays,
     intervalDays,
-    elapsedDays: Number(elapsedDays.toFixed(2)),
-    ease: Number(clamp(2.5 + (3 - difficulty) * 0.15, 1.3, 3.2).toFixed(2)),
+    ease: Number((2.5 + (3 - difficulty) * 0.15).toFixed(2)), // 近似兼容
     mastery,
-    streak: rating >= 3 ? (Number(base.streak) || 0) + 1 : 0,
+    streak: rating >= 3 ? (base.streak || 0) + 1 : 0,
     lastStudiedAt: base.lastStudiedAt || now,
     lastReviewedAt: now,
-    nextReviewAt: now + scheduledDays * DAY_MS
+    nextReviewAt: now + scheduledDays * DAY_MS,
+    elapsedDays: 0
   };
 }
 
@@ -204,4 +201,4 @@ export function todayKey(ts = Date.now()) {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
 
-export { createDefaultProgress as defaultProgress };
+export { createDefaultProgress };
